@@ -41,6 +41,7 @@ export function InvoiceSectionObjectsList({
   onCancelDraft,
   onPrint,
   onExport,
+  exportingExcel = false,
   onColumnSettingsClick,
   onPrintAll,
   onExportAll,
@@ -105,6 +106,7 @@ export function InvoiceSectionObjectsList({
       onCancelDraft={onCancelDraft}
       onPrint={onPrint}
       onExport={onExport}
+      exportingExcel={exportingExcel}
     />
   );
 
@@ -139,6 +141,7 @@ export function InvoiceSectionObjectsList({
         onColumnSettingsClick={onColumnSettingsClick}
         onPrintAll={onPrintAll}
         onExportAll={onExportAll}
+        exportingExcel={exportingExcel}
       />
 
       {/* Группы счетов по объектам учёта */}

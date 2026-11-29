@@ -14,6 +14,7 @@ interface InvoiceSectionObjectsHeaderProps {
   onColumnSettingsClick: () => void;
   onPrintAll: () => void;
   onExportAll: () => void;
+  exportingExcel?: boolean;
 }
 
 /**
@@ -31,6 +32,7 @@ export function InvoiceSectionObjectsHeader({
   onColumnSettingsClick,
   onPrintAll,
   onExportAll,
+  exportingExcel = false,
 }: InvoiceSectionObjectsHeaderProps) {
   return (
     <>
@@ -167,6 +169,8 @@ export function InvoiceSectionObjectsHeader({
                 color="gray"
                 aria-label="Экспорт в Excel"
                 onClick={onExportAll}
+                loading={exportingExcel}
+                disabled={exportingExcel}
               >
                 <IconFileExport size={20} />
               </ActionIcon>

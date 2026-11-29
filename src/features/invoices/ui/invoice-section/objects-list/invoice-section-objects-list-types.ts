@@ -27,6 +27,7 @@ export interface InvoiceSectionObjectsListProps {
   onCancelDraft: () => void;
   onPrint?: (objId: string) => void;
   onExport?: (objId: string) => void;
+  exportingExcel?: boolean;
   onColumnSettingsClick: () => void;
   onPrintAll: () => void;
   onExportAll: () => void;

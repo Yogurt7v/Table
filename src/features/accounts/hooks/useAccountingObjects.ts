@@ -6,5 +6,6 @@ export function useAccountingObjects(orgId: string) {
     queryKey: ['accounting_objects', orgId],
     queryFn: () => getAccountingObjects(orgId),
     enabled: !!orgId,
+    staleTime: 60_000,
   });
 }

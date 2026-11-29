@@ -11,6 +11,7 @@ export function useOrganizations() {
   return useQuery({
     queryKey: ['organizations'],
     queryFn: getOrganizations,
+    staleTime: 5 * 60_000,
   });
 }
 

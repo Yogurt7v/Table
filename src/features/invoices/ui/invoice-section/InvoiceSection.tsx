@@ -140,6 +140,7 @@ export function InvoiceSection({
           onCancelDraft={() => page.setDraftObjectId(null)}
           onPrint={(objId) => page.handlePrint(objId)}
           onExport={(objId) => page.handleExportExcel(objId)}
+          exportingExcel={page.exportingExcel}
           onColumnSettingsClick={() => page.setColumnSettingsOpen(true)}
           onPrintAll={() => page.handlePrint()}
           onExportAll={() => page.handleExportExcel()}

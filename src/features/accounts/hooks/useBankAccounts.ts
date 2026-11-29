@@ -7,6 +7,7 @@ export function useBankAccounts(orgId: string, date: string) {
     queryKey: ['bank_accounts', orgId, date],
     queryFn: () => getBalancesForOrgDate(orgId, date),
     enabled: !!orgId && !!date,
+    staleTime: 60_000,
   });
 }
 

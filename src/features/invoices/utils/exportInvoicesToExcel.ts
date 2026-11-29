@@ -17,7 +17,6 @@
  *   - строка остатка (колонка «Сумма» = "Остаток: ...")
  */
 
-import * as XLSX from 'xlsx';
 import dayjs from 'dayjs';
 import { groupInvoicesByCounterparty } from '@/shared/utils/group-invoices';
 import { formatAmountRub } from '@/shared/utils/format-currency';
@@ -134,7 +133,8 @@ export interface ExportInvoicesParams {
   usersMap: Map<string, IUser>;
 }
 
-export function exportInvoicesToExcel(params: ExportInvoicesParams): void {
+export async function exportInvoicesToExcel(params: ExportInvoicesParams): Promise<void> {
+  const XLSX = await import('xlsx');
   const {
     invoices,
     objects,

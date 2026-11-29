@@ -55,6 +55,7 @@ interface InvoiceObjectBlockProps {
   onCancelDraft: () => void;
   onPrint?: (objId: string) => void;
   onExport?: (objId: string) => void;
+  exportingExcel?: boolean;
 }
 
 export function InvoiceObjectBlock({
@@ -76,6 +77,7 @@ export function InvoiceObjectBlock({
   onCancelDraft,
   onPrint,
   onExport,
+  exportingExcel = false,
 }: InvoiceObjectBlockProps) {
   const objInvoices = useMemo(
     () =>
@@ -204,6 +206,8 @@ export function InvoiceObjectBlock({
                 e.stopPropagation();
                 onExport(obj.id);
               }}
+              loading={exportingExcel}
+              disabled={exportingExcel}
             >
               <IconFileExport size={16} />
             </ActionIcon>

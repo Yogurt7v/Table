@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { notifications } from '@mantine/notifications';
 import type { IAccountingObject, IInvoiceFile, InvoiceColumnId } from '@/shared/types';
 import { useInvoices } from '@/features/invoices/hooks/useInvoices';
 import { useSearchInvoices } from '@/features/invoices/hooks/useSearchInvoices';
@@ -52,6 +53,7 @@ export function useInvoiceSection({ orgId, date, searchAll, bankTotal }: UseInvo
   const [columnSettingsOpen, setColumnSettingsOpen] = useState(false);
   const [printingTarget, setPrintingTarget] = useState<null | 'all' | string>(null);
   const [activeFilters, setActiveFilters] = useState<InvoiceFilterType[]>([]);
+  const [exportingExcel, setExportingExcel] = useState(false);
 
   const isPrinting = printingTarget !== null;
 
@@ -169,23 +171,36 @@ export function useInvoiceSection({ orgId, date, searchAll, bankTotal }: UseInvo
     }, 0);
   }, [printInvoices]);
 
-  const handleExportExcel = (objectId?: string) => {
-    if (!currentOrg || !displayInvoices || !objects) return;
+  const handleExportExcel = async (objectId?: string) => {
+    if (!currentOrg || !displayInvoices || !objects || exportingExcel) return;
     const targetObjects = objectId ? objects.filter((obj) => obj.id === objectId) : visibleObjects;
     const targetInvoices = objectId
       ? printInvoices.filter((inv) => normalizeRelationId(inv.accounting_object_id) === objectId)
       : printInvoices;
-    exportInvoicesToExcel({
-      invoices: targetInvoices,
-      objects: targetObjects,
-      date,
-      visibleColumns,
-      paymentMarks,
-      canViewPaymentMarks: permissions.canViewPaymentMarks,
-      canViewPaidDate: permissions.canViewPaidDate,
-      orgName: currentOrg.name,
-      usersMap,
-    });
+
+    setExportingExcel(true);
+    try {
+      await exportInvoicesToExcel({
+        invoices: targetInvoices,
+        objects: targetObjects,
+        date,
+        visibleColumns,
+        paymentMarks,
+        canViewPaymentMarks: permissions.canViewPaymentMarks,
+        canViewPaidDate: permissions.canViewPaidDate,
+        orgName: currentOrg.name,
+        usersMap,
+      });
+    } catch (error) {
+      console.error('Не удалось экспортировать счета в Excel', error);
+      notifications.show({
+        color: 'red',
+        title: 'Экспорт не выполнен',
+        message: 'Не удалось сформировать Excel-файл. Попробуйте ещё раз.',
+      });
+    } finally {
+      setExportingExcel(false);
+    }
   };
 
   const objectIds = useMemo(() => objects?.map((object) => object.id) ?? [], [objects]);
@@ -235,6 +250,7 @@ export function useInvoiceSection({ orgId, date, searchAll, bankTotal }: UseInvo
     activeFilters,
     setActiveFilters,
     handleExportExcel,
+    exportingExcel,
     objectIds,
   };
 }

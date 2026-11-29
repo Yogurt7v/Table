@@ -95,8 +95,8 @@ function mark(partial: Partial<IPaymentMark>): IPaymentMark {
 }
 
 /** Вызывает экспорт и возвращает перехваченную матрицу листа. */
-function runExport(overrides: Partial<ExportInvoicesParams> = {}): unknown[][] {
-  exportInvoicesToExcel({ ...BASE_PARAMS, ...overrides });
+async function runExport(overrides: Partial<ExportInvoicesParams> = {}): Promise<unknown[][]> {
+  await exportInvoicesToExcel({ ...BASE_PARAMS, ...overrides });
 
   const data = xlsxSpy.sheets.at(-1);
   expect(data).toBeDefined();
@@ -107,16 +107,17 @@ function runExport(overrides: Partial<ExportInvoicesParams> = {}): unknown[][] {
  * Первая строка счёта: 0 — организация, 1 — дата, 2 — пустая, 3 — объект,
  * 4 — шапка колонок, 5 — первый счёт.
  */
-function firstInvoiceRow(overrides: Partial<ExportInvoicesParams> = {}): unknown[] {
-  return runExport(overrides)[5] ?? [];
+async function firstInvoiceRow(overrides: Partial<ExportInvoicesParams> = {}): Promise<unknown[]> {
+  const data = await runExport(overrides);
+  return data[5] ?? [];
 }
 
 /** Ячейки строки счёта, адресованные по id колонки (без колонки «№»). */
-function cells(
+async function cells(
   visibleColumns: InvoiceColumnId[],
   overrides: Partial<ExportInvoicesParams> = {},
-): Record<string, unknown> {
-  const row = firstInvoiceRow({ ...overrides, visibleColumns });
+): Promise<Record<string, unknown>> {
+  const row = await firstInvoiceRow({ ...overrides, visibleColumns });
   const result: Record<string, unknown> = {};
   visibleColumns.forEach((colId, index) => {
     result[colId] = row[index + 1];
@@ -132,8 +133,8 @@ describe('exportInvoicesToExcel', () => {
   });
 
   describe('матрица листа', () => {
-    it('собирает шапку организации, объекты, счета, разделители и строку итога', () => {
-      const data = runExport({
+    it('собирает шапку организации, объекты, счета, разделители и строку итога', async () => {
+      const data = await runExport({
         invoices: [invoice1, invoice2, invoice3],
         objects: [accObj1, accObj2],
         visibleColumns: ['counterparty', 'invoice_no', 'amount', 'paid', 'comment'],
@@ -156,8 +157,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('нумерует счета заново в каждом объекте', () => {
-      const data = runExport({
+    it('нумерует счета заново в каждом объекте', async () => {
+      const data = await runExport({
         invoices: [invoice1, invoice2, invoice3],
         objects: [accObj1, accObj2],
         visibleColumns: ['amount'],
@@ -177,8 +178,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('не добавляет объект, у которого нет счетов', () => {
-      const data = runExport({
+    it('не добавляет объект, у которого нет счетов', async () => {
+      const data = await runExport({
         invoices: [invoice1],
         objects: [accObj1, accObj2],
         visibleColumns: ['amount'],
@@ -197,8 +198,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('ставит ширину 5 для «№» и 24 для каждой колонки', () => {
-      runExport({
+    it('ставит ширину 5 для «№» и 24 для каждой колонки', async () => {
+      await runExport({
         invoices: [invoice1],
         objects: [accObj1],
         visibleColumns: ['counterparty', 'amount', 'paid'],
@@ -213,8 +214,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('добавляет лист на одну книгу и сохраняет файл ровно один раз', () => {
-      runExport({ invoices: [invoice1] });
+    it('добавляет лист на одну книгу и сохраняет файл ровно один раз', async () => {
+      await runExport({ invoices: [invoice1] });
 
       expect(xlsxSpy.sheets).toHaveLength(1);
       expect(xlsxSpy.writeFile).toHaveBeenCalledTimes(1);
@@ -223,8 +224,8 @@ describe('exportInvoicesToExcel', () => {
   });
 
   describe('содержимое ячеек', () => {
-    it('у оплаченного счёта показывает в «Оплачено» сумму платежей, а не сумму счёта', () => {
-      const result = cells(['amount', 'paid'], {
+    it('у оплаченного счёта показывает в «Оплачено» сумму платежей, а не сумму счёта', async () => {
+      const result = await cells(['amount', 'paid'], {
         invoices: [
           invoice({
             paid: true,
@@ -241,18 +242,18 @@ describe('exportInvoicesToExcel', () => {
       expect(result.amount).toBe(`60${NBSP}000,00 ₽`);
     });
 
-    it('суммирует несколько платежей оплаченного счёта', () => {
-      const result = cells(['paid'], {
+    it('суммирует несколько платежей оплаченного счёта', async () => {
+      const result = await cells(['paid'], {
         invoices: [invoice({ paid: true, amount: 100000, payment_amounts: [40000, 35000, 25000] })],
       });
 
       expect(result.paid).toBe(`100${NBSP}000,00 ₽`);
     });
 
-    it('у оплаченного счёта без записанных платежей пишет «0,00 ₽» — фактическое поведение', () => {
+    it('у оплаченного счёта без записанных платежей пишет «0,00 ₽» — фактическое поведение', async () => {
       // `payment_amounts?.reduce(...) ?? invoice.amount`: пустой массив даёт 0, а не
       // undefined, поэтому запасной вариант не срабатывает. Пиню как есть.
-      const result = cells(['amount', 'paid'], {
+      const result = await cells(['amount', 'paid'], {
         invoices: [invoice({ paid: true, paid_amount: 40000, amount: 40000, payment_amounts: [] })],
       });
 
@@ -260,40 +261,40 @@ describe('exportInvoicesToExcel', () => {
       expect(result.amount).toBe(`40${NBSP}000,00 ₽`);
     });
 
-    it('у неоплаченного счёта в «Оплачено» пишет «Нет»', () => {
-      const result = cells(['paid'], {
+    it('у неоплаченного счёта в «Оплачено» пишет «Нет»', async () => {
+      const result = await cells(['paid'], {
         invoices: [invoice({ paid: false, amount: 50000 })],
       });
 
       expect(result.paid).toBe('Нет');
     });
 
-    it('в «Сумма» у неоплаченного счёта пишет базовую сумму, несмотря на частичные платежи', () => {
-      const result = cells(['amount'], {
+    it('в «Сумма» у неоплаченного счёта пишет базовую сумму, несмотря на частичные платежи', async () => {
+      const result = await cells(['amount'], {
         invoices: [invoice({ paid: false, amount: 50000, payment_amounts: [20000] })],
       });
 
       expect(result.amount).toBe(`50${NBSP}000,00 ₽`);
     });
 
-    it('в «Сумма» у оплаченного счёта пишет сумму платежей', () => {
-      const result = cells(['amount'], {
+    it('в «Сумма» у оплаченного счёта пишет сумму платежей', async () => {
+      const result = await cells(['amount'], {
         invoices: [invoice({ paid: true, amount: 50000, payment_amounts: [41000, 9000] })],
       });
 
       expect(result.amount).toBe(`50${NBSP}000,00 ₽`);
     });
 
-    it('подставляет прочерк вместо пустых договора, даты оплаты и комментария', () => {
-      const result = cells(['contract_no', 'paid_date', 'comment'], {
+    it('подставляет прочерк вместо пустых договора, даты оплаты и комментария', async () => {
+      const result = await cells(['contract_no', 'paid_date', 'comment'], {
         invoices: [invoice({ contract_no: '', paid_date: '', comment: '' })],
       });
 
       expect(result).toEqual({ contract_no: '—', paid_date: '—', comment: '—' });
     });
 
-    it('переносит заполненные договор, дату оплаты и комментарий без изменений', () => {
-      const result = cells(['contract_no', 'paid_date', 'comment'], {
+    it('переносит заполненные договор, дату оплаты и комментарий без изменений', async () => {
+      const result = await cells(['contract_no', 'paid_date', 'comment'], {
         invoices: [
           invoice({ paid: true, paid_date: '2026-06-02', contract_no: 'Д-77', comment: 'срочно' }),
         ],
@@ -306,8 +307,8 @@ describe('exportInvoicesToExcel', () => {
       });
     });
 
-    it('переносит контрагента, назначение и номер счёта дословно, без прочерка', () => {
-      const result = cells(['counterparty', 'purpose', 'invoice_no'], {
+    it('переносит контрагента, назначение и номер счёта дословно, без прочерка', async () => {
+      const result = await cells(['counterparty', 'purpose', 'invoice_no'], {
         invoices: [invoice({ purpose: '', invoice_no: 'СФ-9' })],
       });
 
@@ -319,8 +320,8 @@ describe('exportInvoicesToExcel', () => {
       });
     });
 
-    it('без отметки в «Отметка» пишет прочерк', () => {
-      const result = cells(['payment_mark'], {
+    it('без отметки в «Отметка» пишет прочерк', async () => {
+      const result = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: [mark({ invoice_id: 'inv-other' })],
       });
@@ -328,8 +329,8 @@ describe('exportInvoicesToExcel', () => {
       expect(result.payment_mark).toBe('—');
     });
 
-    it('в «Отметка» собирает статус, сумму и комментарий', () => {
-      const result = cells(['payment_mark'], {
+    it('в «Отметка» собирает статус, сумму и комментарий', async () => {
+      const result = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: [
           mark({ status: 'partial', amount: 12000, comment: 'по договору', invoice_id: 'inv-x' }),
@@ -339,8 +340,8 @@ describe('exportInvoicesToExcel', () => {
       expect(result.payment_mark).toBe(`Частично: 12${NBSP}000,00 ₽ (по договору)`);
     });
 
-    it('в «Отметка» без комментария не оставляет пустых скобок', () => {
-      const result = cells(['payment_mark'], {
+    it('в «Отметка» без комментария не оставляет пустых скобок', async () => {
+      const result = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: [
           mark({ status: 'partial', amount: 12000, comment: '', invoice_id: 'inv-x' }),
@@ -350,8 +351,8 @@ describe('exportInvoicesToExcel', () => {
       expect(result.payment_mark).toBe(`Частично: 12${NBSP}000,00 ₽`);
     });
 
-    it('в «Отметка» у отметки без суммы пишет сумму счёта', () => {
-      const result = cells(['payment_mark'], {
+    it('в «Отметка» у отметки без суммы пишет сумму счёта', async () => {
+      const result = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: [mark({ status: 'proposed', amount: null, invoice_id: 'inv-x' })],
       });
@@ -359,16 +360,16 @@ describe('exportInvoicesToExcel', () => {
       expect(result.payment_mark).toBe(`Согласование: 50${NBSP}000,00 ₽`);
     });
 
-    it('в «Отметка» различает полную оплату и частичную по статусу и сумме', () => {
-      const full = cells(['payment_mark'], {
+    it('в «Отметка» различает полную оплату и частичную по статусу и сумме', async () => {
+      const full = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: [mark({ status: 'approved', amount: 50000, invoice_id: 'inv-x' })],
       });
-      const legacyFull = cells(['payment_mark'], {
+      const legacyFull = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: [mark({ amount: 50000, invoice_id: 'inv-x' })],
       });
-      const legacyPartial = cells(['payment_mark'], {
+      const legacyPartial = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: [mark({ amount: 30000, invoice_id: 'inv-x' })],
       });
@@ -378,8 +379,8 @@ describe('exportInvoicesToExcel', () => {
       expect(legacyPartial.payment_mark).toBe(`Частично: 30${NBSP}000,00 ₽`);
     });
 
-    it('в «Отметка» берёт последнюю отметку счёта, если их несколько', () => {
-      const result = cells(['payment_mark'], {
+    it('в «Отметка» берёт последнюю отметку счёта, если их несколько', async () => {
+      const result = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: [
           mark({ id: 'pm-old', status: 'partial', amount: 10000, invoice_id: 'inv-x' }),
@@ -390,36 +391,36 @@ describe('exportInvoicesToExcel', () => {
       expect(result.payment_mark).toBe(`К оплате: 50${NBSP}000,00 ₽`);
     });
 
-    it('в «Инициатор» отдаёт приоритет снимку имени над справочником пользователей', () => {
-      const result = cells(['initiator'], {
+    it('в «Инициатор» отдаёт приоритет снимку имени над справочником пользователей', async () => {
+      const result = await cells(['initiator'], {
         invoices: [invoice({ created_by: 'admin1', created_by_name: 'Снимок имени' })],
       });
 
       expect(result.initiator).toBe('Снимок имени');
     });
 
-    it('в «Инициатор» без снимка имени берёт пользователя из справочника', () => {
-      const result = cells(['initiator'], {
+    it('в «Инициатор» без снимка имени берёт пользователя из справочника', async () => {
+      const result = await cells(['initiator'], {
         invoices: [invoice({ created_by: 'admin1', created_by_name: '' })],
       });
 
       expect(result.initiator).toBe('Админ');
     });
 
-    it('в «Инициатор» для неизвестного пользователя пишет прочерк', () => {
-      const result = cells(['initiator'], {
+    it('в «Инициатор» для неизвестного пользователя пишет прочерк', async () => {
+      const result = await cells(['initiator'], {
         invoices: [invoice({ created_by: 'ghost', created_by_name: '' })],
       });
 
       expect(result.initiator).toBe('—');
     });
 
-    it('для колонки вне HEADER_LABELS печатает id в шапке и пустые ячейки — мёртвая ветка', () => {
+    it('для колонки вне HEADER_LABELS печатает id в шапке и пустые ячейки — мёртвая ветка', async () => {
       // `InvoiceColumnId` — закрытое объединение, и все его значения либо есть в
       // HEADER_LABELS, либо вырезаются фильтром колонок, поэтому фолбэк недостижим
       // из обычного вызова. Закрепляю его поведение через cast.
       const unknownColumn = 'mystery' as InvoiceColumnId;
-      const data = runExport({
+      const data = await runExport({
         invoices: [invoice()],
         objects: [accObj1],
         visibleColumns: ['counterparty', unknownColumn],
@@ -431,8 +432,8 @@ describe('exportInvoicesToExcel', () => {
   });
 
   describe('частичные оплаты: копии платежей и строка остатка', () => {
-    it('разворачивает оплаты в копии и добавляет строку остатка', () => {
-      const data = runExport({
+    it('разворачивает оплаты в копии и добавляет строку остатка', async () => {
+      const data = await runExport({
         invoices: [invoice({ amount: 50000, payment_amounts: [20000, 15000] })],
         objects: [accObj1],
         visibleColumns: ['amount', 'paid'],
@@ -449,8 +450,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('в копиях и остатке повторяет назначение платежа, остальные колонки оставляет пустыми', () => {
-      const data = runExport({
+    it('в копиях и остатке повторяет назначение платежа, остальные колонки оставляет пустыми', async () => {
+      const data = await runExport({
         invoices: [
           invoice({
             counterparty: 'ООО "Ромашка"',
@@ -472,8 +473,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('у оплаченного счёта показывает копии платежей, но не строку остатка', () => {
-      const data = runExport({
+    it('у оплаченного счёта показывает копии платежей, но не строку остатка', async () => {
+      const data = await runExport({
         invoices: [invoice({ amount: 50000, paid: true, payment_amounts: [20000, 30000] })],
         objects: [accObj1],
         visibleColumns: ['amount', 'paid'],
@@ -487,8 +488,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('не добавляет ни копий, ни остатка при одной оплате, покрывающей счёт', () => {
-      const data = runExport({
+    it('не добавляет ни копий, ни остатка при одной оплате, покрывающей счёт', async () => {
+      const data = await runExport({
         invoices: [invoice({ amount: 50000, paid: true, payment_amounts: [50000] })],
         objects: [accObj1],
         visibleColumns: ['amount', 'paid'],
@@ -501,8 +502,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('не добавляет строку остатка, когда оплата перекрывает сумму счёта', () => {
-      const data = runExport({
+    it('не добавляет строку остатка, когда оплата перекрывает сумму счёта', async () => {
+      const data = await runExport({
         invoices: [invoice({ amount: 50000, paid: false, payment_amounts: [60000] })],
         objects: [accObj1],
         visibleColumns: ['amount', 'paid'],
@@ -515,8 +516,8 @@ describe('exportInvoicesToExcel', () => {
       ]);
     });
 
-    it('не нумерует копии и остаток: номера продолжаются только по основным счетам', () => {
-      const data = runExport({
+    it('не нумерует копии и остаток: номера продолжаются только по основным счетам', async () => {
+      const data = await runExport({
         invoices: [
           invoice({ id: 'inv-1', amount: 50000, payment_amounts: [20000, 15000] }),
           invoice({ id: 'inv-2', seq: 2, amount: 7000, counterparty: 'ООО "Гвоздь"' }),
@@ -531,8 +532,8 @@ describe('exportInvoicesToExcel', () => {
   });
 
   describe('итоги (unpaidTotal)', () => {
-    it('суммирует суммы только неоплаченных счетов', () => {
-      const data = runExport({
+    it('суммирует суммы только неоплаченных счетов', async () => {
+      const data = await runExport({
         invoices: [
           invoice({ id: 'inv-1', amount: 50000 }),
           invoice({ id: 'inv-2', seq: 2, amount: 30000, paid: true, payment_amounts: [30000] }),
@@ -544,8 +545,8 @@ describe('exportInvoicesToExcel', () => {
       expect(data.at(-1)).toEqual([`Итого по всем объектам: 50${NBSP}000,00 ₽`]);
     });
 
-    it('складывает итоги разных объектов', () => {
-      const data = runExport({
+    it('складывает итоги разных объектов', async () => {
+      const data = await runExport({
         invoices: [
           invoice({ id: 'inv-1', amount: 50000 }),
           invoice({
@@ -563,10 +564,10 @@ describe('exportInvoicesToExcel', () => {
       expect(data.at(-1)).toEqual([`Итого по всем объектам: 170${NBSP}000,00 ₽`]);
     });
 
-    it('частично оплаченный неоплаченный счёт даёт в итог полную сумму, а не остаток', () => {
+    it('частично оплаченный неоплаченный счёт даёт в итог полную сумму, а не остаток', async () => {
       // Фактическое поведение: строка остатка ниже показывает 30 000 ₽,
       // а в итог идёт 50 000 ₽ — так же, как «ИТОГО» на экране реестра.
-      const data = runExport({
+      const data = await runExport({
         invoices: [invoice({ amount: 50000, paid: false, payment_amounts: [20000] })],
         objects: [accObj1],
         visibleColumns: ['amount', 'paid'],
@@ -576,8 +577,8 @@ describe('exportInvoicesToExcel', () => {
       expect(data.at(-1)).toEqual([`Итого по всем объектам: 50${NBSP}000,00 ₽`]);
     });
 
-    it('округляет копейки при суммировании и не выдаёт хвост float', () => {
-      const data = runExport({
+    it('округляет копейки при суммировании и не выдаёт хвост float', async () => {
+      const data = await runExport({
         invoices: [
           invoice({ id: 'inv-1', amount: 0.1 }),
           invoice({ id: 'inv-2', seq: 2, amount: 0.2 }),
@@ -589,8 +590,8 @@ describe('exportInvoicesToExcel', () => {
       expect(data.at(-1)).toEqual(['Итого по всем объектам: 0,30 ₽']);
     });
 
-    it('даёт нулевой итог, когда все счета оплачены', () => {
-      const data = runExport({
+    it('даёт нулевой итог, когда все счета оплачены', async () => {
+      const data = await runExport({
         invoices: [invoice({ amount: 50000, paid: true, payment_amounts: [50000] })],
         objects: [accObj1],
         visibleColumns: ['amount'],
@@ -601,8 +602,8 @@ describe('exportInvoicesToExcel', () => {
   });
 
   describe('выбор и порядок колонок', () => {
-    it('печатает колонки в порядке visibleColumns', () => {
-      const data = runExport({
+    it('печатает колонки в порядке visibleColumns', async () => {
+      const data = await runExport({
         invoices: [invoice()],
         objects: [accObj1],
         visibleColumns: ['amount', 'counterparty'],
@@ -612,8 +613,8 @@ describe('exportInvoicesToExcel', () => {
       expect(data[5]).toEqual([1, `1${NBSP}000,00 ₽`, 'ООО "Ромашка"']);
     });
 
-    it('вырезает служебные колонки actions и files', () => {
-      const data = runExport({
+    it('вырезает служебные колонки actions и files', async () => {
+      const data = await runExport({
         invoices: [invoice()],
         objects: [accObj1],
         visibleColumns: ['counterparty', 'actions', 'files', 'amount'],
@@ -624,8 +625,8 @@ describe('exportInvoicesToExcel', () => {
       expect(xlsxSpy.appended[0]?.cols).toEqual([{ wch: 5 }, { wch: 24 }, { wch: 24 }]);
     });
 
-    it('вырезает «Отметка» без права видеть отметки', () => {
-      const data = runExport({
+    it('вырезает «Отметка» без права видеть отметки', async () => {
+      const data = await runExport({
         invoices: [invoice()],
         objects: [accObj1],
         visibleColumns: ['counterparty', 'payment_mark', 'amount'],
@@ -635,8 +636,8 @@ describe('exportInvoicesToExcel', () => {
       expect(data[4]).toEqual(['№', 'Контрагент', 'Сумма']);
     });
 
-    it('вырезает «Дата оплаты» без права видеть дату оплаты', () => {
-      const data = runExport({
+    it('вырезает «Дата оплаты» без права видеть дату оплаты', async () => {
+      const data = await runExport({
         invoices: [invoice()],
         objects: [accObj1],
         visibleColumns: ['counterparty', 'paid_date', 'amount'],
@@ -646,8 +647,8 @@ describe('exportInvoicesToExcel', () => {
       expect(data[4]).toEqual(['№', 'Контрагент', 'Сумма']);
     });
 
-    it('оставляет в файле только колонку «№», если колонки не выбраны', () => {
-      const data = runExport({
+    it('оставляет в файле только колонку «№», если колонки не выбраны', async () => {
+      const data = await runExport({
         invoices: [invoice({ amount: 50000, payment_amounts: [20000, 15000] })],
         objects: [accObj1],
         visibleColumns: [],
@@ -671,24 +672,24 @@ describe('exportInvoicesToExcel', () => {
   });
 
   describe('пустые входные данные', () => {
-    it('без счетов оставляет только шапку и нулевой итог', () => {
-      const data = runExport({ invoices: [], objects: [accObj1], visibleColumns: ['amount'] });
+    it('без счетов оставляет только шапку и нулевой итог', async () => {
+      const data = await runExport({ invoices: [], objects: [accObj1], visibleColumns: ['amount'] });
 
       expect(data).toEqual([[ORG_NAME], ['01.06.2026'], [], ['Итого по всем объектам: 0,00 ₽']]);
       expect(xlsxSpy.writeFile).toHaveBeenCalledTimes(1);
     });
 
-    it('без объектов не печатает ни одного счёта и даёт нулевой итог', () => {
-      const data = runExport({ invoices: [invoice()], objects: [], visibleColumns: ['amount'] });
+    it('без объектов не печатает ни одного счёта и даёт нулевой итог', async () => {
+      const data = await runExport({ invoices: [invoice()], objects: [], visibleColumns: ['amount'] });
 
       expect(data).toEqual([[ORG_NAME], ['01.06.2026'], [], ['Итого по всем объектам: 0,00 ₽']]);
       expect(xlsxSpy.writeFile).toHaveBeenCalledTimes(1);
     });
 
-    it('молча теряет счёт, чей объект учёта не передан в objects', () => {
+    it('молча теряет счёт, чей объект учёта не передан в objects', async () => {
       // Итог считается по счетам, привязанным к objects, — отсюда нулевая сумма
       // при двух непустых счетах в аргументах.
-      const data = runExport({
+      const data = await runExport({
         invoices: [invoice({ amount: 1000 }), invoice({ id: 'inv-2', seq: 2, amount: 2000 })],
         objects: [accObj2],
         visibleColumns: ['amount'],
@@ -697,8 +698,8 @@ describe('exportInvoicesToExcel', () => {
       expect(data).toEqual([[ORG_NAME], ['01.06.2026'], [], ['Итого по всем объектам: 0,00 ₽']]);
     });
 
-    it('без переданных отметок в «Отметка» пишет прочерк', () => {
-      const result = cells(['payment_mark'], {
+    it('без переданных отметок в «Отметка» пишет прочерк', async () => {
+      const result = await cells(['payment_mark'], {
         invoices: [invoice({ amount: 50000 })],
         paymentMarks: undefined,
       });
@@ -708,35 +709,35 @@ describe('exportInvoicesToExcel', () => {
   });
 
   describe('имя файла', () => {
-    it('подставляет дату в формате YYYY-MM-DD', () => {
-      runExport({ objects: [accObj1, accObj2], invoices: [invoice1] });
+    it('подставляет дату в формате YYYY-MM-DD', async () => {
+      await runExport({ objects: [accObj1, accObj2], invoices: [invoice1] });
 
       expect(xlsxSpy.writeFile.mock.calls[0]?.[1]).toBe('Счета_2026-06-01.xlsx');
     });
 
-    it('добавляет название объекта, когда объект единственный', () => {
-      runExport({ objects: [accObj1], invoices: [invoice1] });
+    it('добавляет название объекта, когда объект единственный', async () => {
+      await runExport({ objects: [accObj1], invoices: [invoice1] });
 
       expect(xlsxSpy.writeFile.mock.calls[0]?.[1]).toBe(
         'Счета_Основная деятельность_2026-06-01.xlsx',
       );
     });
 
-    it('добавляет название объекта, даже если у него нет счетов', () => {
-      runExport({ objects: [accObj2], invoices: [] });
+    it('добавляет название объекта, даже если у него нет счетов', async () => {
+      await runExport({ objects: [accObj2], invoices: [] });
 
       expect(xlsxSpy.writeFile.mock.calls[0]?.[1]).toBe(
         'Счета_Капитальные вложения_2026-06-01.xlsx',
       );
     });
 
-    it('заменяет недопустимые в имени файла символы на подчёркивание', () => {
+    it('заменяет недопустимые в имени файла символы на подчёркивание', async () => {
       const obj: IAccountingObject = {
         id: 'ao9',
         organization_id: 'org1',
         name: 'Отдел/Склад [2026]: итог?',
       };
-      runExport({ objects: [obj], invoices: [] });
+      await runExport({ objects: [obj], invoices: [] });
 
       expect(xlsxSpy.writeFile.mock.calls[0]?.[1]).toBe(
         'Счета_Отдел_Склад _2026__ итог__2026-06-01.xlsx',

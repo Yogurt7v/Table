@@ -14,6 +14,7 @@ export function useUsers() {
   return useQuery({
     queryKey: ['users'],
     queryFn: getUsers,
+    staleTime: 5 * 60_000,
   });
 }
 
