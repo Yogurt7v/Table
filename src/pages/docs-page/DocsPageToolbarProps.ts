@@ -22,6 +22,9 @@ export interface DocsPageToolbarProps {
   counterpartyOptions: string[];
   filterCounterparty: string;
   setFilterCounterparty: Dispatch<SetStateAction<string>>;
+  responsibleOptions: { value: string; label: string }[];
+  filterResponsibleIds: string[];
+  setFilterResponsibleIds: Dispatch<SetStateAction<string[]>>;
   objects: { id: string; name: string }[];
   objectOptions: { value: string; label: string }[];
   filterObjectIds: string[];

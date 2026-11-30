@@ -1,5 +1,8 @@
 import type { IInvoice, IPaymentMark } from '@/shared/types';
-import { matchesInvoiceFilter } from '@/features/invoices/utils/invoice-filter';
+import {
+  matchesInvoiceFilter,
+  matchesInvoiceResponsibleFilter,
+} from '@/features/invoices/utils/invoice-filter';
 import type { InvoiceFilterType } from '@/features/invoices/utils/invoice-filter';
 import { normalizeRelationId } from '@/shared/utils/normalize-invoice';
 
@@ -23,11 +26,16 @@ export function filterObjectInvoices(
   activeFilters: InvoiceFilterType[],
   hasSearch: boolean,
   highlightedIds: string[],
+  responsibleIds: string[] = [],
 ): IInvoice[] {
   if (!invoices) return [];
   return invoices
     .filter((invoice) => normalizeRelationId(invoice.accounting_object_id) === objectId)
-    .filter((invoice) => matchesInvoiceFilter(invoice, paymentMarks, activeFilters))
+    .filter(
+      (invoice) =>
+        matchesInvoiceFilter(invoice, paymentMarks, activeFilters) &&
+        matchesInvoiceResponsibleFilter(invoice, responsibleIds),
+    )
     .filter((invoice) => !hasSearch || highlightedIds.includes(invoice.id));
 }
 

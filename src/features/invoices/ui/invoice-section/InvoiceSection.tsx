@@ -145,6 +145,9 @@ export function InvoiceSection({
           onPrintAll={() => page.handlePrint()}
           onExportAll={() => page.handleExportExcel()}
           onActiveFiltersChange={page.setActiveFilters}
+          responsibleOptions={page.responsibleOptions}
+          filterResponsibleIds={page.filterResponsibleIds}
+          onResponsibleIdsChange={page.setFilterResponsibleIds}
           paidTodayTotal={page.paidTodayTotal}
         />
       </CollapsedObjectsProvider>

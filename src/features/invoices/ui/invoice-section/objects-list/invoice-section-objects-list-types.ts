@@ -33,5 +33,8 @@ export interface InvoiceSectionObjectsListProps {
   onExportAll: () => void;
   activeFilters: InvoiceFilterType[];
   onActiveFiltersChange: (filters: InvoiceFilterType[]) => void;
+  responsibleOptions: { value: string; label: string }[];
+  filterResponsibleIds: string[];
+  onResponsibleIdsChange: (ids: string[]) => void;
   paidTodayTotal: number;
 }

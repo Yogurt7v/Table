@@ -40,6 +40,7 @@ interface InvoiceObjectBlockProps {
   obj: IAccountingObject;
   invoices: IInvoice[] | undefined;
   activeFilters: InvoiceFilterType[];
+  filterResponsibleIds: string[];
   orgId: string;
   date: string;
   highlightedIds: string[];
@@ -62,6 +63,7 @@ export function InvoiceObjectBlock({
   obj,
   invoices,
   activeFilters,
+  filterResponsibleIds,
   orgId,
   date,
   highlightedIds,
@@ -88,8 +90,9 @@ export function InvoiceObjectBlock({
         activeFilters,
         hasSearch,
         highlightedIds,
+        filterResponsibleIds,
       ),
-    [invoices, paymentMarks, activeFilters, obj.id, hasSearch, highlightedIds],
+    [invoices, paymentMarks, activeFilters, obj.id, hasSearch, highlightedIds, filterResponsibleIds],
   );
   const matchCount = objInvoices.length;
 

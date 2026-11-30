@@ -14,6 +14,7 @@ interface UseDocsPageDerivedArgs {
   commentsData: IDocumentComment[] | undefined;
   debouncedSearch: string;
   filterCounterparty: string;
+  filterResponsibleIds: string[];
   matchingCommentIds: Set<string>;
   statusFilter: DocumentStatusFilter | null;
   filterObjectIds: string[];
@@ -29,6 +30,7 @@ interface UseDocsPageDerivedArgs {
   setFilterObjectIds: (value: string[]) => void;
   setFilterPaymentDate: (value: string | null) => void;
   setFilterCounterparty: (value: string) => void;
+  setFilterResponsibleIds: (value: string[]) => void;
   setPaymentDateRange: (value: [Date | null, Date | null]) => void;
   setInvoiceDateRange: (value: [Date | null, Date | null]) => void;
   setPages: Dispatch<SetStateAction<Record<string, number>>>;
@@ -43,6 +45,7 @@ export function useDocsPageDerived({
   commentsData,
   debouncedSearch,
   filterCounterparty,
+  filterResponsibleIds,
   matchingCommentIds,
   statusFilter,
   filterObjectIds,
@@ -58,6 +61,7 @@ export function useDocsPageDerived({
   setFilterObjectIds,
   setFilterPaymentDate,
   setFilterCounterparty,
+  setFilterResponsibleIds,
   setPaymentDateRange,
   setInvoiceDateRange,
   setPages,
@@ -78,18 +82,19 @@ export function useDocsPageDerived({
     (filterObjectIds.length > 0 ? 1 : 0) +
     (filterPaymentDate ? 1 : 0) +
     (filterCounterparty.trim() ? 1 : 0) +
+    (filterResponsibleIds.length > 0 ? 1 : 0) +
     (paymentDateRange[0] || paymentDateRange[1] ? 1 : 0) +
     (invoiceDateRange[0] || invoiceDateRange[1] ? 1 : 0) +
     (statusFilter ? 1 : 0) +
     (sortOrder ? 1 : 0);
 
-  /** Сбрасывает все фильтры и пагинацию по объектам. */
   const resetFilters = () => {
     setStatusFilter(null);
     setSortOrder(null);
     setFilterObjectIds([]);
     setFilterPaymentDate(null);
     setFilterCounterparty('');
+    setFilterResponsibleIds([]);
     setPaymentDateRange([null, null]);
     setInvoiceDateRange([null, null]);
     setPages({});
@@ -137,6 +142,12 @@ export function useDocsPageDerived({
       ) {
         return false;
       }
+      if (
+        filterResponsibleIds.length > 0 &&
+        !filterResponsibleIds.includes(document.responsible_id)
+      ) {
+        return false;
+      }
       const paymentKey = document.payment_date ? document.payment_date.slice(0, 10) : '';
       const paymentFrom = localDateToDateKey(paymentDateRange[0]);
       const paymentTo = localDateToDateKey(paymentDateRange[1]);
@@ -168,6 +179,7 @@ export function useDocsPageDerived({
     documentsData,
     foldedQuery,
     foldedCounterparty,
+    filterResponsibleIds,
     matchingCommentIds,
     statusFilter,
     allowedObjectIds,

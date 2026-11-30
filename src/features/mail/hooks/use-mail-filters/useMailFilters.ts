@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { DeliveryMethod } from '@/shared/types';
+import { readLocalStorage, writeLocalStorage } from '@/shared/utils/local-storage';
 import type { MailPeriodPreset } from '../../model/mail-date';
 import { removeFilterChip } from './mail-filter-chips';
 import { buildMailListQuery } from './mail-filter-query';
@@ -11,12 +12,13 @@ import {
   resetFilterGroup,
   toggleInList,
 } from './mail-filter-state';
-import type {
-  MailAttachmentFilter,
-  MailFilterChip,
-  MailFilterGroup,
-  MailFilterState,
-  UseMailFiltersResult,
+import {
+  MAIL_FILTERS_STORAGE_KEY,
+  type MailAttachmentFilter,
+  type MailFilterChip,
+  type MailFilterGroup,
+  type MailFilterState,
+  type UseMailFiltersResult,
 } from './mail-filter-types';
 
 /**
@@ -24,11 +26,49 @@ import type {
  * хуку на вкладку: у входящих и исходящих писем разные поля «контрагент» и
  * номера, а общий поиск живёт выше и передаётся в оба.
  */
+const PERIODS = new Set(['all', 'today', 'week', 'month', 'custom']);
+const ATTACHMENTS = new Set(['any', 'with', 'without']);
+const DELIVERY_METHODS = new Set(['email', 'post', 'courier', 'personal', 'other']);
+
+function sanitizeStringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+}
+
+function loadMailFilters(initial?: Partial<MailFilterState>): MailFilterState {
+  const defaults = createDefaultMailFilters();
+  const stored = readLocalStorage<Partial<MailFilterState>>(MAIL_FILTERS_STORAGE_KEY);
+  const merged = { ...defaults, ...stored, ...initial };
+  return {
+    ...defaults,
+    period: PERIODS.has(merged.period as string) ? (merged.period as MailFilterState['period']) : defaults.period,
+    customFrom: typeof merged.customFrom === 'string' ? merged.customFrom : defaults.customFrom,
+    customTo: typeof merged.customTo === 'string' ? merged.customTo : defaults.customTo,
+    accountingObjectIds: sanitizeStringArray(merged.accountingObjectIds),
+    withoutAccountingObject: Boolean(merged.withoutAccountingObject),
+    deliveryMethods: sanitizeStringArray(merged.deliveryMethods).filter((m): m is DeliveryMethod =>
+      DELIVERY_METHODS.has(m),
+    ),
+    withoutDeliveryMethod: Boolean(merged.withoutDeliveryMethod),
+    responsibleIds: sanitizeStringArray(merged.responsibleIds),
+    counterparty: typeof merged.counterparty === 'string' ? merged.counterparty : defaults.counterparty,
+    attachments: ATTACHMENTS.has(merged.attachments as string)
+      ? (merged.attachments as MailFilterState['attachments'])
+      : defaults.attachments,
+    hasRelations: Boolean(merged.hasRelations),
+    search: typeof merged.search === 'string' ? merged.search : defaults.search,
+    sortDirection:
+      merged.sortDirection === 'asc' || merged.sortDirection === 'desc'
+        ? merged.sortDirection
+        : defaults.sortDirection,
+  };
+}
+
 export function useMailFilters(initial?: Partial<MailFilterState>): UseMailFiltersResult {
-  const [filters, setFilters] = useState<MailFilterState>(() => ({
-    ...createDefaultMailFilters(),
-    ...initial,
-  }));
+  const [filters, setFilters] = useState<MailFilterState>(() => loadMailFilters(initial));
+
+  useEffect(() => {
+    writeLocalStorage(MAIL_FILTERS_STORAGE_KEY, filters);
+  }, [filters]);
 
   const patch = useCallback((next: Partial<MailFilterState>) => {
     setFilters((prev) => ({ ...prev, ...next }));

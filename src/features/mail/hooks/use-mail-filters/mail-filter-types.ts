@@ -72,6 +72,8 @@ export const DEFAULT_MAIL_FILTERS: MailFilterState = {
   sortDirection: 'desc',
 };
 
+export const MAIL_FILTERS_STORAGE_KEY = 'mail-filters';
+
 export const MAIL_FILTER_GROUPS: MailFilterGroup[] = [
   'period',
   'accountingObject',

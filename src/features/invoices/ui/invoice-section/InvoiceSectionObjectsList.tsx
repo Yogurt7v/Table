@@ -46,6 +46,9 @@ export function InvoiceSectionObjectsList({
   onPrintAll,
   onExportAll,
   onActiveFiltersChange,
+  responsibleOptions,
+  filterResponsibleIds,
+  onResponsibleIdsChange,
   paidTodayTotal,
 }: InvoiceSectionObjectsListProps) {
   // Совпадения в скрытых объектах: при поиске секция открывается только при их наличии.
@@ -61,9 +64,10 @@ export function InvoiceSectionObjectsList({
             activeFilters,
             hasSearch,
             highlightedIds,
+            filterResponsibleIds,
           ).length > 0,
       ),
-    [hasSearch, hiddenObjects, invoices, paymentMarks, activeFilters, highlightedIds],
+    [hasSearch, hiddenObjects, invoices, paymentMarks, activeFilters, highlightedIds, filterResponsibleIds],
   );
 
   const {
@@ -91,6 +95,7 @@ export function InvoiceSectionObjectsList({
       obj={obj}
       invoices={invoices}
       activeFilters={activeFilters}
+      filterResponsibleIds={filterResponsibleIds}
       orgId={orgId}
       date={date}
       highlightedIds={highlightedIds}
@@ -116,6 +121,9 @@ export function InvoiceSectionObjectsList({
       isFullAccess={isFullAccess}
       activeFilters={activeFilters}
       onActiveFiltersChange={onActiveFiltersChange}
+      responsibleOptions={responsibleOptions}
+      filterResponsibleIds={filterResponsibleIds}
+      onResponsibleIdsChange={onResponsibleIdsChange}
     />
   );
 

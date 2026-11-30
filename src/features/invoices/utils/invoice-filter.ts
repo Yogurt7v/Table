@@ -1,6 +1,7 @@
 import type { IInvoice, IPaymentMark } from '@/shared/types';
 import { getInvoicePaymentInfo } from '@/features/invoices/utils/expand-invoice-rows';
 import { getPaymentMarkKind } from '@/features/invoices/model/payment-mark-status';
+import { normalizeRelationId } from '@/shared/utils/normalize-invoice';
 
 export type InvoiceFilterType = 'paid' | 'unpaid' | 'partial' | 'payment_mark' | 'approval_mark';
 
@@ -59,12 +60,26 @@ export function matchesInvoiceFilter(
   return activeFilters.some((filter) => matchFilter(invoice, mark, filter));
 }
 
+export function matchesInvoiceResponsibleFilter(
+  invoice: IInvoice,
+  responsibleIds: string[],
+): boolean {
+  if (responsibleIds.length === 0) return true;
+  const createdBy = normalizeRelationId(invoice.created_by);
+  return responsibleIds.includes(createdBy);
+}
+
 export function filterInvoices(
   invoices: IInvoice[] | undefined,
   paymentMarks: IPaymentMark[] | undefined,
   activeFilters: InvoiceFilterType[],
+  responsibleIds: string[] = [],
 ): IInvoice[] {
   if (!invoices) return [];
-  if (activeFilters.length === 0) return invoices;
-  return invoices.filter((inv) => matchesInvoiceFilter(inv, paymentMarks, activeFilters));
+  if (activeFilters.length === 0 && responsibleIds.length === 0) return invoices;
+  return invoices.filter(
+    (inv) =>
+      matchesInvoiceFilter(inv, paymentMarks, activeFilters) &&
+      matchesInvoiceResponsibleFilter(inv, responsibleIds),
+  );
 }

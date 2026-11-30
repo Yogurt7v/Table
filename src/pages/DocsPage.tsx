@@ -117,6 +117,9 @@ export function DocsPage() {
           counterpartyOptions={page.counterpartyOptions}
           filterCounterparty={page.filterCounterparty}
           setFilterCounterparty={page.setFilterCounterparty}
+          responsibleOptions={page.responsibleOptions}
+          filterResponsibleIds={page.filterResponsibleIds}
+          setFilterResponsibleIds={page.setFilterResponsibleIds}
           objects={page.objects}
           objectOptions={page.objectOptions}
           filterObjectIds={page.filterObjectIds}

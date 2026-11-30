@@ -19,6 +19,9 @@ interface FilterMenuProps {
   counterpartyOptions: string[];
   filterCounterparty: string;
   setFilterCounterparty: React.Dispatch<React.SetStateAction<string>>;
+  responsibleOptions: { value: string; label: string }[];
+  filterResponsibleIds: string[];
+  setFilterResponsibleIds: React.Dispatch<React.SetStateAction<string[]>>;
   objects: { id: string; name: string }[];
   objectOptions: { value: string; label: string }[];
   filterObjectIds: string[];
@@ -40,6 +43,9 @@ export function FilterMenu({
   counterpartyOptions,
   filterCounterparty,
   setFilterCounterparty,
+  responsibleOptions,
+  filterResponsibleIds,
+  setFilterResponsibleIds,
   objects,
   objectOptions,
   filterObjectIds,
@@ -187,6 +193,23 @@ export function FilterMenu({
                 ) : null
               }
               comboboxProps={{ withinPortal: false }}
+            />
+          </Box>
+
+          <Box px="xs" pb={4}>
+            <MultiSelect
+              size="xs"
+              label="Ответственный"
+              placeholder="Выберите ответственных"
+              aria-label="Ответственный"
+              data={responsibleOptions}
+              value={filterResponsibleIds}
+              onChange={(value) => {
+                setFilterResponsibleIds(value);
+                setPages({});
+              }}
+              comboboxProps={{ withinPortal: false }}
+              hidePickedOptions
             />
           </Box>
 

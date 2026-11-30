@@ -1,5 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
+
+beforeEach(() => {
+  localStorage.clear();
+});
 import {
   activeFilterGroups,
   buildFilterChips,

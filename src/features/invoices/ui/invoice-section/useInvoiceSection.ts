@@ -8,6 +8,7 @@ import { useOrgInvoiceFiles } from '@/features/invoices/hooks/useInvoiceFiles';
 import { useUserSetting, useUpsertUserSetting } from '@/shared/hooks/useUserSettings';
 import { useAccessibleObjects } from '@/features/accounts/hooks/useAccessibleObjects';
 import { useInvoicePermissions } from '@/features/invoices/hooks/useInvoicePermissions';
+import { useOrganizationUsers } from '@/features/admin/hooks/useOrganizationUsers';
 import { useUserMap } from '@/features/admin/hooks/useUserMap';
 import { useOrg } from '@/shared/context/OrgContext';
 import { useSearch } from '@/shared/context/SearchContext';
@@ -15,11 +16,49 @@ import { useInvoiceNavigation } from '@/shared/context/InvoiceNavigationContext'
 import { exportInvoicesToExcel } from '@/features/invoices/utils/exportInvoicesToExcel';
 import { DEFAULT_VISIBLE_COLUMNS } from '@/features/invoices/model/invoice-columns';
 import { getVisibleColumnsForRole } from '@/features/invoices/model/invoice-column-visibility';
-import { filterInvoices } from '@/features/invoices/utils/invoice-filter';
+import { filterInvoices, ALL_INVOICE_FILTERS } from '@/features/invoices/utils/invoice-filter';
 import type { InvoiceFilterType } from '@/features/invoices/utils/invoice-filter';
+import { readLocalStorage, writeLocalStorage } from '@/shared/utils/local-storage';
 import { normalizeRelationId } from '@/shared/utils/normalize-invoice';
 import { normalizeInvoiceForDate } from '@/shared/utils/invoice-utils';
 import { computeHighlightedIds } from './invoice-section-utils';
+
+const INVOICE_FILTERS_STORAGE_KEY = 'invoice-status-filters';
+
+type StoredInvoiceFilters = {
+  activeFilters?: unknown;
+  responsibleIds?: unknown;
+};
+
+function parseStoredInvoiceFilters(raw: unknown): {
+  activeFilters: InvoiceFilterType[];
+  responsibleIds: string[];
+} {
+  if (Array.isArray(raw)) {
+    const allowed = new Set(ALL_INVOICE_FILTERS);
+    return {
+      activeFilters: raw.filter(
+        (item): item is InvoiceFilterType =>
+          typeof item === 'string' && allowed.has(item as InvoiceFilterType),
+      ),
+      responsibleIds: [],
+    };
+  }
+
+  const obj = raw && typeof raw === 'object' ? (raw as StoredInvoiceFilters) : null;
+  const allowed = new Set(ALL_INVOICE_FILTERS);
+  const activeFilters = Array.isArray(obj?.activeFilters)
+    ? obj.activeFilters.filter(
+        (item): item is InvoiceFilterType =>
+          typeof item === 'string' && allowed.has(item as InvoiceFilterType),
+      )
+    : [];
+  const responsibleIds = Array.isArray(obj?.responsibleIds)
+    ? obj.responsibleIds.filter((item): item is string => typeof item === 'string' && item.length > 0)
+    : [];
+
+  return { activeFilters, responsibleIds };
+}
 
 interface UseInvoiceSectionParams {
   orgId: string;
@@ -46,14 +85,45 @@ export function useInvoiceSection({ orgId, date, searchAll, bankTotal }: UseInvo
   const { data: paymentMarks } = usePaymentMarks(orgId);
   const { data: orgFiles } = useOrgInvoiceFiles(orgId);
   const permissions = useInvoicePermissions(orgId);
+  const { data: orgUsers } = useOrganizationUsers();
   const usersMap = useUserMap();
   const { currentOrg } = useOrg();
+
+  const responsibleOptions = useMemo(() => {
+    if (!orgUsers) return [];
+    const userIds = new Set(
+      orgUsers
+        .filter((member) => member.organization_id === orgId)
+        .map((member) => normalizeRelationId(member.user_id))
+        .filter(Boolean),
+    );
+    return Array.from(userIds)
+      .map((id) => {
+        const user = usersMap.get(id);
+        return {
+          value: id,
+          label: user?.name ?? user?.email ?? id,
+        };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label, 'ru'));
+  }, [orgId, orgUsers, usersMap]);
 
   const [draftObjectId, setDraftObjectId] = useState<string | null>(null);
   const [columnSettingsOpen, setColumnSettingsOpen] = useState(false);
   const [printingTarget, setPrintingTarget] = useState<null | 'all' | string>(null);
-  const [activeFilters, setActiveFilters] = useState<InvoiceFilterType[]>([]);
+  const storedFilters = useMemo(
+    () => parseStoredInvoiceFilters(readLocalStorage<unknown>(INVOICE_FILTERS_STORAGE_KEY)),
+    [],
+  );
+  const [activeFilters, setActiveFilters] = useState<InvoiceFilterType[]>(storedFilters.activeFilters);
+  const [filterResponsibleIds, setFilterResponsibleIds] = useState<string[]>(
+    storedFilters.responsibleIds,
+  );
   const [exportingExcel, setExportingExcel] = useState(false);
+
+  useEffect(() => {
+    writeLocalStorage(INVOICE_FILTERS_STORAGE_KEY, { activeFilters, responsibleIds: filterResponsibleIds });
+  }, [activeFilters, filterResponsibleIds]);
 
   const isPrinting = printingTarget !== null;
 
@@ -161,8 +231,9 @@ export function useInvoiceSection({ orgId, date, searchAll, bankTotal }: UseInvo
       ),
       paymentMarks,
       activeFilters,
+      filterResponsibleIds,
     );
-  }, [displayInvoices, paymentMarks, activeFilters, visibleObjects]);
+  }, [displayInvoices, paymentMarks, activeFilters, filterResponsibleIds, visibleObjects]);
 
   const grandTotal = useMemo(() => {
     return printInvoices.reduce((sum, invoice) => {
@@ -228,6 +299,7 @@ export function useInvoiceSection({ orgId, date, searchAll, bankTotal }: UseInvo
     paymentMarks,
     permissions,
     usersMap,
+    responsibleOptions,
     draftObjectId,
     setDraftObjectId,
     columnSettingsOpen,
@@ -249,6 +321,8 @@ export function useInvoiceSection({ orgId, date, searchAll, bankTotal }: UseInvo
     grandTotal,
     activeFilters,
     setActiveFilters,
+    filterResponsibleIds,
+    setFilterResponsibleIds,
     handleExportExcel,
     exportingExcel,
     objectIds,

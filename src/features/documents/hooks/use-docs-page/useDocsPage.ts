@@ -9,6 +9,8 @@ import { useOrg } from '@/shared/context/OrgContext';
 import { useCurrentUserRole } from '@/shared/hooks/useCurrentUserRole';
 import { useAccessibleObjects } from '@/features/accounts/hooks/useAccessibleObjects';
 import { useAccountingObjects } from '@/features/accounts/hooks/useAccountingObjects';
+import { useOrganizationUsers } from '@/features/admin/hooks/useOrganizationUsers';
+import { useUserMap } from '@/features/admin/hooks/useUserMap';
 import { useUsers } from '@/features/admin/hooks/useUsers';
 import { useDocumentPermissions } from '@/features/documents/hooks/useDocumentPermissions';
 import { useOrgCounterparties } from '@/features/mail/hooks/useOrgCounterparties';
@@ -25,10 +27,14 @@ import {
   saveDocumentColumnSizing,
   type DocumentColumnSizing,
 } from '@/features/documents/model/document-columns';
+import { dateKeyToLocalDate, localDateToDateKey } from '@/features/mail/model/mail-date';
+import { readLocalStorage, writeLocalStorage } from '@/shared/utils/local-storage';
 import {
+  DOCUMENT_FILTERS_STORAGE_KEY,
   PAGE_SIZE_OPTIONS,
   PAGE_SIZE_STORAGE_KEY,
   type DocumentStatusFilter,
+  type StoredDocumentFilters,
 } from './docs-page-types';
 import { useDocsPageDerived } from './useDocsPageDerived';
 import { useDocsPageHighlight } from './useDocsPageHighlight';
@@ -43,6 +49,8 @@ export function useDocsPage() {
   const location = useLocation();
   const allObjectsQuery = useAccountingObjects(currentOrgId);
   const accessibleObjects = useAccessibleObjects(currentOrgId);
+  const { data: orgUsers } = useOrganizationUsers();
+  const userMap = useUserMap();
   const usersQuery = useUsers();
   const { counterpartyOptions } = useOrgCounterparties(currentOrgId);
 
@@ -73,20 +81,32 @@ export function useDocsPage() {
   });
   const invoiceDateById = useMemo(() => invoiceDatesQuery.data ?? {}, [invoiceDatesQuery.data]);
 
-  const [search, setSearch] = useState('');
+  const storedFilters = useMemo(
+    () => readLocalStorage<StoredDocumentFilters>(DOCUMENT_FILTERS_STORAGE_KEY),
+    [],
+  );
+
+  const [search, setSearch] = useState(storedFilters?.search ?? '');
   const [debouncedSearch] = useDebouncedValue(search, 500);
-  const [statusFilter, setStatusFilter] = useState<DocumentStatusFilter | null>(null);
-  const [sortOrder, setSortOrder] = useState<'new' | 'old' | null>(null);
-  const [filterObjectIds, setFilterObjectIds] = useState<string[]>([]);
+  const [statusFilter, setStatusFilter] = useState<DocumentStatusFilter | null>(
+    storedFilters?.statusFilter ?? null,
+  );
+  const [sortOrder, setSortOrder] = useState<'new' | 'old' | null>(storedFilters?.sortOrder ?? null);
+  const [filterObjectIds, setFilterObjectIds] = useState<string[]>(
+    Array.isArray(storedFilters?.filterObjectIds) ? storedFilters.filterObjectIds : [],
+  );
   const [filterPaymentDate, setFilterPaymentDate] = useState<string | null>(null);
-  const [filterCounterparty, setFilterCounterparty] = useState('');
+  const [filterCounterparty, setFilterCounterparty] = useState(storedFilters?.filterCounterparty ?? '');
+  const [filterResponsibleIds, setFilterResponsibleIds] = useState<string[]>(
+    Array.isArray(storedFilters?.filterResponsibleIds) ? storedFilters.filterResponsibleIds : [],
+  );
   const [paymentDateRange, setPaymentDateRange] = useState<[Date | null, Date | null]>([
-    null,
-    null,
+    dateKeyToLocalDate(storedFilters?.paymentDateRange?.[0] ?? null),
+    dateKeyToLocalDate(storedFilters?.paymentDateRange?.[1] ?? null),
   ]);
   const [invoiceDateRange, setInvoiceDateRange] = useState<[Date | null, Date | null]>([
-    null,
-    null,
+    dateKeyToLocalDate(storedFilters?.invoiceDateRange?.[0] ?? null),
+    dateKeyToLocalDate(storedFilters?.invoiceDateRange?.[1] ?? null),
   ]);
   const [pageSize, setPageSize] = useState(() => {
     const stored = localStorage.getItem(PAGE_SIZE_STORAGE_KEY);
@@ -120,19 +140,43 @@ export function useDocsPage() {
   } = useDocsPageHighlight();
 
   useEffect(() => {
-    // При смене организации сбрасываем сохранённые настройки таблицы и локальное состояние страницы.
+    // При смене организации сбрасываем настройки таблицы и локальное состояние страницы.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setColumns(loadDocumentColumns(currentOrgId));
     setSizing(loadDocumentColumnSizing(currentOrgId));
     setPages({});
     setSelectedDocumentId(null);
-    setFilterObjectIds([]);
-    setFilterPaymentDate(null);
-    setFilterCounterparty('');
-    setPaymentDateRange([null, null]);
-    setInvoiceDateRange([null, null]);
     resetHighlight();
   }, [currentOrgId, resetHighlight]);
+
+  useEffect(() => {
+    const payload: StoredDocumentFilters = {
+      search,
+      statusFilter,
+      sortOrder,
+      filterObjectIds,
+      filterCounterparty,
+      filterResponsibleIds,
+      paymentDateRange: [
+        localDateToDateKey(paymentDateRange[0]),
+        localDateToDateKey(paymentDateRange[1]),
+      ],
+      invoiceDateRange: [
+        localDateToDateKey(invoiceDateRange[0]),
+        localDateToDateKey(invoiceDateRange[1]),
+      ],
+    };
+    writeLocalStorage(DOCUMENT_FILTERS_STORAGE_KEY, payload);
+  }, [
+    search,
+    statusFilter,
+    sortOrder,
+    filterObjectIds,
+    filterCounterparty,
+    filterResponsibleIds,
+    paymentDateRange,
+    invoiceDateRange,
+  ]);
 
   useDocsPageLocationFocus({
     location,
@@ -145,6 +189,7 @@ export function useDocsPage() {
     setFilterObjectIds,
     setFilterPaymentDate,
     setFilterCounterparty,
+    setFilterResponsibleIds,
     setPaymentDateRange,
     setInvoiceDateRange,
     setPages,
@@ -171,6 +216,20 @@ export function useDocsPage() {
     [commentSearchQuery.data],
   );
 
+  const responsibleOptions = useMemo(() => {
+    if (!orgUsers || !currentOrgId) return [];
+    const byId = new Map<string, string>();
+    for (const membership of orgUsers) {
+      if (membership.organization_id !== currentOrgId) continue;
+      const user = userMap.get(membership.user_id);
+      const name = user?.name || user?.login || membership.user_id;
+      if (!byId.has(membership.user_id)) byId.set(membership.user_id, name);
+    }
+    return [...byId.entries()]
+      .map(([id, name]) => ({ value: id, label: name }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'ru'));
+  }, [orgUsers, userMap, currentOrgId]);
+
   const {
     objects,
     objectOptions,
@@ -188,6 +247,7 @@ export function useDocsPage() {
     commentsData: commentsQuery.data,
     debouncedSearch,
     filterCounterparty,
+    filterResponsibleIds,
     matchingCommentIds,
     statusFilter,
     filterObjectIds,
@@ -203,6 +263,7 @@ export function useDocsPage() {
     setFilterObjectIds,
     setFilterPaymentDate,
     setFilterCounterparty,
+    setFilterResponsibleIds,
     setPaymentDateRange,
     setInvoiceDateRange,
     setPages,
@@ -252,6 +313,7 @@ export function useDocsPage() {
     documentPermissions,
     usersQuery,
     counterpartyOptions,
+    responsibleOptions,
     search,
     setSearch,
     statusFilter,
@@ -264,6 +326,8 @@ export function useDocsPage() {
     setFilterPaymentDate,
     filterCounterparty,
     setFilterCounterparty,
+    filterResponsibleIds,
+    setFilterResponsibleIds,
     paymentDateRange,
     setPaymentDateRange,
     invoiceDateRange,

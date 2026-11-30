@@ -14,6 +14,7 @@ interface UseDocsPageLocationFocusArgs {
   setFilterObjectIds: (value: string[]) => void;
   setFilterPaymentDate: (value: string | null) => void;
   setFilterCounterparty: (value: string) => void;
+  setFilterResponsibleIds: (value: string[]) => void;
   setPaymentDateRange: (value: [Date | null, Date | null]) => void;
   setInvoiceDateRange: (value: [Date | null, Date | null]) => void;
   setPages: Dispatch<SetStateAction<Record<string, number>>>;
@@ -34,6 +35,7 @@ export function useDocsPageLocationFocus({
   setFilterObjectIds,
   setFilterPaymentDate,
   setFilterCounterparty,
+  setFilterResponsibleIds,
   setPaymentDateRange,
   setInvoiceDateRange,
   setPages,
@@ -62,6 +64,7 @@ export function useDocsPageLocationFocus({
       setFilterObjectIds([]);
       setFilterPaymentDate(null);
       setFilterCounterparty('');
+      setFilterResponsibleIds([]);
       setPaymentDateRange([null, null]);
       setInvoiceDateRange([null, null]);
 
@@ -102,6 +105,7 @@ export function useDocsPageLocationFocus({
     setFilterCounterparty,
     setFilterObjectIds,
     setFilterPaymentDate,
+    setFilterResponsibleIds,
     setHighlightDocumentId,
     setInvoiceDateRange,
     setPages,

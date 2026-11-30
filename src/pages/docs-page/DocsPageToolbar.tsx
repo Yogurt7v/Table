@@ -45,6 +45,9 @@ export function DocsPageToolbar(props: DocsPageToolbarProps) {
           counterpartyOptions={props.counterpartyOptions}
           filterCounterparty={props.filterCounterparty}
           setFilterCounterparty={props.setFilterCounterparty}
+          responsibleOptions={props.responsibleOptions}
+          filterResponsibleIds={props.filterResponsibleIds}
+          setFilterResponsibleIds={props.setFilterResponsibleIds}
           objects={props.objects}
           objectOptions={props.objectOptions}
           filterObjectIds={props.filterObjectIds}
