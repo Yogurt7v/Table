@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActionIcon,
   Box,
@@ -19,15 +19,22 @@ import { useAccountingObjects } from '@/features/accounts/hooks/useAccountingObj
 import { ARCHIVE_PAGE_SIZE } from '@/api/collections';
 import { ConfirmModal } from '@/shared/components/ConfirmModal';
 import { formatAmountRub } from '@/shared/utils/format-currency';
+import { findVisibleHighlightEl, flashHighlightRow } from '@/shared/utils/highlight-row';
 import { foldSearchText, matchesFolded } from '@/shared/utils/search-text';
 import type { IDocument } from '@/shared/types';
 import { DeletedDocumentDetailModal } from './DeletedDocumentDetailModal';
 
 interface DeletedDocumentsSectionProps {
   orgId: string;
+  highlightDocumentId?: string | null;
+  onHighlightConsumed?: () => void;
 }
 
-export function DeletedDocumentsSection({ orgId }: DeletedDocumentsSectionProps) {
+export function DeletedDocumentsSection({
+  orgId,
+  highlightDocumentId,
+  onHighlightConsumed,
+}: DeletedDocumentsSectionProps) {
   const archivedQuery = useArchivedDocuments(orgId);
   const objectsQuery = useAccountingObjects(orgId);
   const restoreDocument = useRestoreDocument(orgId);
@@ -36,6 +43,8 @@ export function DeletedDocumentsSection({ orgId }: DeletedDocumentsSectionProps)
   const [page, setPage] = useState(1);
   const [detailDocument, setDetailDocument] = useState<IDocument | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<IDocument | null>(null);
+  const highlightHandledRef = useRef<string | null>(null);
+  const highlightPollRef = useRef<number | null>(null);
 
   const objectNames = useMemo(() => {
     const map = new Map<string, string>();
@@ -71,6 +80,50 @@ export function DeletedDocumentsSection({ orgId }: DeletedDocumentsSectionProps)
   const pageDocuments = isSearchMode
     ? documents
     : documents.slice((safePage - 1) * ARCHIVE_PAGE_SIZE, safePage * ARCHIVE_PAGE_SIZE);
+
+  useEffect(() => {
+    if (!highlightDocumentId) {
+      highlightHandledRef.current = null;
+      return;
+    }
+
+    if (archivedQuery.data && highlightHandledRef.current !== highlightDocumentId) {
+      highlightHandledRef.current = highlightDocumentId;
+      const index = archivedQuery.data.findIndex((document) => document.id === highlightDocumentId);
+      if (index >= 0) {
+        const targetPage = Math.floor(index / ARCHIVE_PAGE_SIZE) + 1;
+        queueMicrotask(() => {
+          setPage(targetPage);
+          setSearch('');
+          setActivatedQuery('');
+        });
+      }
+    }
+
+    if (highlightPollRef.current != null) window.clearInterval(highlightPollRef.current);
+    const startedAt = Date.now();
+    highlightPollRef.current = window.setInterval(() => {
+      const el = findVisibleHighlightEl(highlightDocumentId);
+      if (el) {
+        if (highlightPollRef.current != null) window.clearInterval(highlightPollRef.current);
+        highlightPollRef.current = null;
+        flashHighlightRow(highlightDocumentId);
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        onHighlightConsumed?.();
+        return;
+      }
+      if (Date.now() - startedAt > 5000) {
+        if (highlightPollRef.current != null) window.clearInterval(highlightPollRef.current);
+        highlightPollRef.current = null;
+        onHighlightConsumed?.();
+      }
+    }, 100);
+
+    return () => {
+      if (highlightPollRef.current != null) window.clearInterval(highlightPollRef.current);
+      highlightPollRef.current = null;
+    };
+  }, [archivedQuery.data, highlightDocumentId, onHighlightConsumed]);
 
   const handleRestore = async () => {
     if (!restoreTarget) return;
@@ -173,7 +226,7 @@ export function DeletedDocumentsSection({ orgId }: DeletedDocumentsSectionProps)
               {pageDocuments.map((document) => {
                 const objectName = objectNames.get(document.accounting_object_id) ?? '—';
                 return (
-                  <Table.Tr key={document.id}>
+                  <Table.Tr key={document.id} data-highlight-id={document.id === highlightDocumentId ? document.id : undefined}>
                     <Table.Td>{document.seq}</Table.Td>
                     <Table.Td>
                       {document.payment_date

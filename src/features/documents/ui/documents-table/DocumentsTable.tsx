@@ -24,7 +24,6 @@ interface DocumentsTableProps {
   onWidthCommit: () => void;
   onOpenDocument: (document: IDocument, tab?: 'document' | 'files' | 'comments') => void;
   highlightDocumentId?: string | null;
-  highlightRowRef?: (node: HTMLTableRowElement | null) => void;
 }
 
 /**
@@ -47,7 +46,6 @@ export function DocumentsTable({
   onWidthCommit,
   onOpenDocument,
   highlightDocumentId,
-  highlightRowRef,
 }: DocumentsTableProps) {
   const columns = visibleColumns.flatMap((id) =>
     DOCUMENT_COLUMNS.filter((column) => column.id === id),
@@ -58,7 +56,6 @@ export function DocumentsTable({
     filesByDocument,
     commentsByDocument,
     highlightDocumentId,
-    highlightRowRef,
   };
   const handlers: DocumentsTableHandlers = {
     onToggleCollapse,

@@ -19,8 +19,7 @@ interface UseDocsPageLocationFocusArgs {
   setInvoiceDateRange: (value: [Date | null, Date | null]) => void;
   setPages: Dispatch<SetStateAction<Record<string, number>>>;
   setCollapsedIds: Dispatch<SetStateAction<Set<string>>>;
-  setHighlightDocumentId: (value: string | null) => void;
-  scheduleHighlightFallback: () => void;
+  requestHighlight: (documentId: string) => void;
 }
 
 /** Обрабатывает переход к документу из location.state: сбрасывает фильтры, ищет страницу и включает подсветку. */
@@ -40,8 +39,7 @@ export function useDocsPageLocationFocus({
   setInvoiceDateRange,
   setPages,
   setCollapsedIds,
-  setHighlightDocumentId,
-  scheduleHighlightFallback,
+  requestHighlight,
 }: UseDocsPageLocationFocusArgs) {
   const handledLocationKeyRef = useRef<string | null>(null);
 
@@ -51,12 +49,9 @@ export function useDocsPageLocationFocus({
     if (handledLocationKeyRef.current === location.key) return;
     handledLocationKeyRef.current = location.key;
 
-    const state = (location.state ?? {}) as { documentId?: string };
+    const state = (location.state ?? {}) as { documentId?: string; highlightRequestId?: number };
     const documentId = state.documentId;
-    if (!documentId) {
-      queueMicrotask(() => setHighlightDocumentId(null));
-      return;
-    }
+    if (!documentId) return;
 
     queueMicrotask(() => {
       setSearch('');
@@ -73,11 +68,11 @@ export function useDocsPageLocationFocus({
       if (doc) {
         const objectId = doc.accounting_object_id;
         const groupDocs = base.filter((d) => d.accounting_object_id === objectId);
-        if (sortOrder === 'new') {
-          groupDocs.sort((a, b) => (b.created ?? '').localeCompare(a.created ?? ''));
-        } else if (sortOrder === 'old') {
-          groupDocs.sort((a, b) => (a.created ?? '').localeCompare(b.created ?? ''));
-        }
+        groupDocs.sort((a, b) => {
+          if (sortOrder === 'new') return (b.created ?? '').localeCompare(a.created ?? '');
+          if (sortOrder === 'old') return (a.created ?? '').localeCompare(b.created ?? '');
+          return (b.created ?? '').localeCompare(a.created ?? '') || (b.seq ?? 0) - (a.seq ?? 0);
+        });
         const index = groupDocs.findIndex((d) => d.id === documentId);
         if (index >= 0) {
           const page = Math.floor(index / pageSize) + 1;
@@ -91,8 +86,7 @@ export function useDocsPageLocationFocus({
         });
       }
 
-      setHighlightDocumentId(documentId);
-      scheduleHighlightFallback();
+      requestHighlight(documentId);
     });
   }, [
     location.state,
@@ -101,12 +95,11 @@ export function useDocsPageLocationFocus({
     isDocumentsLoaded,
     pageSize,
     sortOrder,
-    scheduleHighlightFallback,
+    requestHighlight,
     setFilterCounterparty,
     setFilterObjectIds,
     setFilterPaymentDate,
     setFilterResponsibleIds,
-    setHighlightDocumentId,
     setInvoiceDateRange,
     setPages,
     setPaymentDateRange,

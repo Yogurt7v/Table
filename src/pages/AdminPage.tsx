@@ -153,7 +153,15 @@ export function AdminPage() {
         </Tabs.Panel>
 
         <Tabs.Panel value="documents-archive" pt="md">
-          {currentOrgId && <DeletedDocumentsSection orgId={currentOrgId} />}
+          {currentOrgId && (
+            <DeletedDocumentsSection
+              orgId={currentOrgId}
+              highlightDocumentId={
+                tabs.activeTab === 'documents-archive' ? tabs.highlightDeletedId : null
+              }
+              onHighlightConsumed={tabs.clearHighlightParam}
+            />
+          )}
         </Tabs.Panel>
 
         {canViewMailArchive && (

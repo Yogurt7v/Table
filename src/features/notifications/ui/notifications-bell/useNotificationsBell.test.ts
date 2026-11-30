@@ -94,7 +94,9 @@ describe('useNotificationsBell.handleNavigate', () => {
     });
 
     expect(setCurrentOrgId).toHaveBeenCalledWith('org1');
-    expect(navigate).toHaveBeenCalledWith('/docs', { state: { documentId: 'doc1' } });
+    expect(navigate).toHaveBeenCalledWith('/docs', {
+      state: { documentId: 'doc1', highlightRequestId: expect.any(Number) },
+    });
     expect(result.current.opened).toBe(false);
   });
 

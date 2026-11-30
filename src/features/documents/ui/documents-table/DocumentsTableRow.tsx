@@ -13,7 +13,6 @@ export interface DocumentsTableRowProps {
   files: IDocumentFile[];
   comments: IDocumentComment[];
   highlight: boolean;
-  highlightRowRef?: (node: HTMLTableRowElement | null) => void;
   onOpen: (tab?: 'document' | 'files' | 'comments') => void;
 }
 
@@ -28,14 +27,12 @@ export function DocumentsTableRow({
   files,
   comments,
   highlight,
-  highlightRowRef,
   onOpen,
 }: DocumentsTableRowProps) {
   const completed = isDocumentCompleted(document);
   return (
     <Table.Tr
-      ref={highlight ? (highlightRowRef ?? null) : null}
-      className={highlight ? 'document-row--highlight' : undefined}
+      data-highlight-id={highlight ? document.id : undefined}
       style={{
         backgroundColor: completed ? 'var(--mantine-color-gray-1)' : undefined,
         color: completed ? 'var(--mantine-color-dimmed)' : undefined,

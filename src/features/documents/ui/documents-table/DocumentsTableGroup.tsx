@@ -114,7 +114,6 @@ export function DocumentsTableGroup({
                           Boolean(data.highlightDocumentId) &&
                           document.id === data.highlightDocumentId
                         }
-                        highlightRowRef={data.highlightRowRef}
                         onOpen={(tab) => handlers.onOpenDocument(document, tab)}
                       />
                     ))

@@ -49,13 +49,10 @@ export function DocumentMobileCards({
             style={{
               boxShadow: 'var(--mantine-shadow-sm)',
               borderLeft: '3px solid var(--org-color, #228be6)',
-              backgroundColor: isHighlighted
-                ? 'var(--mantine-color-blue-0)'
-                : completed
-                  ? 'var(--mantine-color-gray-1)'
-                  : undefined,
+              backgroundColor: completed ? 'var(--mantine-color-gray-1)' : undefined,
               cursor: 'pointer',
             }}
+            data-highlight-id={isHighlighted ? document.id : undefined}
             data-document-id={document.id}
           >
             <Group justify="space-between" wrap="nowrap" gap={4} align="flex-start" mb="xs">

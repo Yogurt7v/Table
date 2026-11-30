@@ -131,13 +131,8 @@ export function useDocsPage() {
   const filterRef = useRef<HTMLDivElement>(null);
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
 
-  const {
-    highlightDocumentId,
-    setHighlightDocumentId,
-    handleHighlightRowRef,
-    resetHighlight,
-    scheduleHighlightFallback,
-  } = useDocsPageHighlight();
+  const { highlightDocumentId, highlightRequestId, requestHighlight, resetHighlight } =
+    useDocsPageHighlight();
 
   useEffect(() => {
     // При смене организации сбрасываем настройки таблицы и локальное состояние страницы.
@@ -194,8 +189,7 @@ export function useDocsPage() {
     setInvoiceDateRange,
     setPages,
     setCollapsedIds,
-    setHighlightDocumentId,
-    scheduleHighlightFallback,
+    requestHighlight,
   });
 
   useEffect(() => {
@@ -347,13 +341,13 @@ export function useDocsPage() {
     selectedTab,
     setSelectedTab,
     highlightDocumentId,
+    highlightRequestId,
     manualOpened,
     setManualOpened,
     filterOpened,
     setFilterOpened,
     filterRef,
     collapsedIds,
-    handleHighlightRowRef,
     objects,
     objectOptions,
     activeFilterCount,

@@ -63,7 +63,20 @@ export function useNotificationsBell() {
       if (!n.invoice_id && !n.document_id) return;
 
       if (n.document_id) {
-        navigate('/docs', { state: { documentId: n.document_id } });
+        if (n.type === 'document_archived') {
+          if (!n.organization_id) {
+            navigate('/admin?tab=documents-archive');
+            return;
+          }
+          navigate(
+            `/admin?tab=documents-archive&highlight=${encodeURIComponent(n.document_id)}`,
+          );
+          return;
+        }
+
+        navigate('/docs', {
+          state: { documentId: n.document_id, highlightRequestId: Date.now() },
+        });
         return;
       }
 

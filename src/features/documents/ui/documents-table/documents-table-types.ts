@@ -22,8 +22,6 @@ export interface DocumentsTableData {
   commentsByDocument: Record<string, IDocumentComment[]>;
   /** Документ, который нужно подсветить (переход из другого реестра). */
   highlightDocumentId?: string | null;
-  /** Указатель на строку подсвеченного документа — для прокрутки к ней. */
-  highlightRowRef?: (node: HTMLTableRowElement | null) => void;
 }
 
 /** Обработчики таблицы документов. */

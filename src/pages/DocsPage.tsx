@@ -154,7 +154,6 @@ export function DocsPage() {
             onWidthCommit={() => saveDocumentColumnSizing(page.currentOrgId, page.sizing)}
             onOpenDocument={page.handleOpenDocument}
             highlightDocumentId={page.highlightDocumentId}
-            highlightRowRef={page.handleHighlightRowRef}
           />
         )}
       </Stack>
