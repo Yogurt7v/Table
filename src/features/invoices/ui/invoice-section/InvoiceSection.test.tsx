@@ -192,12 +192,14 @@ function totalText(anchor: RegExp): string | null {
 }
 
 function expectAllText(text: string, visible: boolean) {
-  const nodes = screen.getAllByText(text);
-  expect(nodes.length).toBeGreaterThan(0);
-  for (const node of nodes) {
-    if (visible) expect(node).toBeVisible();
-    else expect(node).not.toBeVisible();
+  const nodes = screen.queryAllByText(text);
+  if (visible) {
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const node of nodes) expect(node).toBeVisible();
+    return;
   }
+
+  for (const node of nodes) expect(node).not.toBeVisible();
 }
 
 describe('InvoiceSection', () => {
@@ -568,9 +570,7 @@ describe('InvoiceSection', () => {
         'aria-expanded',
         'false',
       );
-      // Mantine Collapse держит содержимое смонтированным (opacity: 0): имя остаётся
-      // в дереве DOM, но не видно — проверяем видимость, а не отсутствие.
-      expect(screen.getByText('Капитальные вложения')).not.toBeVisible();
+      expect(screen.queryByText('Капитальные вложения')).not.toBeInTheDocument();
     });
 
     it('по умолчанию показывает объект без флага is_active в основном списке', async () => {
@@ -607,10 +607,8 @@ describe('InvoiceSection', () => {
 
       await renderLoaded();
 
-      // Оба блока смонтированы внутри свёрнутой секции — видим, что названий из
-      // основного списка на экране нет (collapse-содержимое opacity: 0).
-      expect(screen.getByText('Основная деятельность')).not.toBeVisible();
-      expect(screen.getByText('Капитальные вложения')).not.toBeVisible();
+      expect(screen.queryByText('Основная деятельность')).not.toBeInTheDocument();
+      expect(screen.queryByText('Капитальные вложения')).not.toBeInTheDocument();
       expect(screen.getByText('Объекты без счетов (2)')).toBeInTheDocument();
       // Счета скрытых объектов не попадают в общий итог реестра.
       expect(totalText(/ИТОГО:/)).toBeNull();
@@ -692,14 +690,14 @@ describe('InvoiceSection', () => {
       await renderLoaded();
       const header = screen.getByText('Капитальные вложения').parentElement!;
       const block = header.closest('.mantine-Paper-root') as HTMLElement;
-      expect(within(block).getByText('Нет счетов на эту дату')).not.toBeVisible();
+      expect(within(block).queryByText('Нет счетов на эту дату')).not.toBeInTheDocument();
       await user.click(header);
       await waitFor(() => {
         expect(within(block).getByText('Нет счетов на эту дату')).toBeVisible();
       });
       await user.click(header);
       await waitFor(() => {
-        expect(within(block).getByText('Нет счетов на эту дату')).not.toBeVisible();
+        expect(within(block).queryByText('Нет счетов на эту дату')).not.toBeInTheDocument();
       });
     });
 

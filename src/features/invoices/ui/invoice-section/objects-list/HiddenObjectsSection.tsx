@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Collapse, Group, Paper, Stack, Title } from '@mantine/core';
+import { Group, Paper, Stack, Title } from '@mantine/core';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import type { IAccountingObject } from '@/shared/types';
 
@@ -17,6 +17,8 @@ export function HiddenObjectsSection({
   onToggle,
   renderObjectBlock,
 }: HiddenObjectsSectionProps) {
+
+
   if (hiddenObjects.length === 0) return null;
 
   return (
@@ -49,11 +51,11 @@ export function HiddenObjectsSection({
           Объекты без счетов ({hiddenObjects.length})
         </Title>
       </Group>
-      <Collapse in={opened}>
+      {opened && (
         <Stack gap="sm" p="sm">
           {hiddenObjects.map(renderObjectBlock)}
         </Stack>
-      </Collapse>
+      )}
     </Paper>
   );
 }

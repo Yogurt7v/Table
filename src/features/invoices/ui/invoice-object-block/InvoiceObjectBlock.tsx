@@ -10,7 +10,6 @@ import {
   Text,
   ActionIcon,
   Tooltip,
-  Collapse,
   useMantineTheme,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
@@ -124,6 +123,8 @@ export function InvoiceObjectBlock({
         ? matchCount === 0
         : !activeSearchExpanded
       : isCollapsed(obj.id);
+  const hasHighlightedInvoice = objInvoices.some((inv) => highlightedIds.includes(inv.id));
+  const shouldRenderContent = !collapsed || isDraftOpen || hasHighlightedInvoice;
 
   // Клик по шапке: в поиске раскрывает/сворачивает только этот блок, вне поиска
   // переключает сохранённую группу.
@@ -217,52 +218,52 @@ export function InvoiceObjectBlock({
           </Tooltip>
         )}
       </Group>
-      {!invoices ? (
-        <Collapse in={!collapsed}>
-          <Stack gap="xs">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} height={22} radius="sm" />
-            ))}
-          </Stack>
-        </Collapse>
-      ) : (
-        <>
-          <Collapse in={!collapsed}>
-            <InvoiceTable
-              orgId={orgId}
-              objectId={obj.id}
-              date={date}
-              invoices={objInvoices}
-              allInvoices={invoices}
-              highlightedIds={highlightedIds}
-              isDraftOpen={isDraftOpen}
-              hasDraftElsewhere={hasDraftElsewhere}
-              onOpenDraft={onOpenDraft}
-              onCancelDraft={onCancelDraft}
-              accountingObjects={accountingObjects}
-              paymentMarks={paymentMarks}
-              filesByInvoice={filesByInvoice}
-              visibleColumns={visibleColumns}
-              onAddClick={permissions.canCreate ? () => onOpenDraft(obj.id) : undefined}
-            />
-            {permissions.canCreate && (
-              <Group justify="flex-end" mt="sm">
-                <Button
-                  leftSection={<IconPlus size={16} />}
-                  disabled={isDraftOpen || hasDraftElsewhere}
-                  onClick={() => onOpenDraft(obj.id)}
-                >
-                  Добавить счёт
-                </Button>
-              </Group>
-            )}
-          </Collapse>
+      {shouldRenderContent && (
+        <div>
+          {!invoices ? (
+            <Stack gap="xs">
+              {Array.from({ length: 3 }, (_, i) => (
+                <Skeleton key={i} height={22} radius="sm" />
+              ))}
+            </Stack>
+          ) : (
+            <>
+              <InvoiceTable
+                orgId={orgId}
+                objectId={obj.id}
+                date={date}
+                invoices={objInvoices}
+                allInvoices={invoices}
+                highlightedIds={highlightedIds}
+                isDraftOpen={isDraftOpen}
+                hasDraftElsewhere={hasDraftElsewhere}
+                onOpenDraft={onOpenDraft}
+                onCancelDraft={onCancelDraft}
+                accountingObjects={accountingObjects}
+                paymentMarks={paymentMarks}
+                filesByInvoice={filesByInvoice}
+                visibleColumns={visibleColumns}
+                onAddClick={permissions.canCreate ? () => onOpenDraft(obj.id) : undefined}
+              />
+              {permissions.canCreate && (
+                <Group justify="flex-end" mt="sm">
+                  <Button
+                    leftSection={<IconPlus size={16} />}
+                    disabled={isDraftOpen || hasDraftElsewhere}
+                    onClick={() => onOpenDraft(obj.id)}
+                  >
+                    Добавить счёт
+                  </Button>
+                </Group>
+              )}
+            </>
+          )}
           {objInvoices.length > 0 && (
             <Text ta="right" fw={700} mt="md">
               Итого по "{obj.name}": {formatAmountRub(totalAmount)}
             </Text>
           )}
-        </>
+        </div>
       )}
     </Paper>
   );
