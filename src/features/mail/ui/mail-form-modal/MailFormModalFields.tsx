@@ -16,8 +16,8 @@ import type { DeliveryMethod, MailType } from '@/shared/types';
 import { useRef } from 'react';
 import {
   COMMENT_EMOJI_FONT_SIZE,
-  MAIL_COMMENT_EMOJIS,
-} from '@/features/mail/model/mail-comment-emojis';
+  COMMENT_EMOJIS,
+} from '@/shared/model/comment-emojis';
 import { dateKeyToLocalDate, localDateToDateKey } from '@/features/mail/model/mail-date';
 import {
   MAIL_COUNTERPARTY_FIELD_LABELS,
@@ -254,7 +254,7 @@ export function MailFormModalFields({
           }}
         >
           <Group gap="xs">
-            {MAIL_COMMENT_EMOJIS.map(({ emoji, label }) => (
+            {COMMENT_EMOJIS.map(({ emoji, label }) => (
               <Button
                 key={emoji}
                 type="button"

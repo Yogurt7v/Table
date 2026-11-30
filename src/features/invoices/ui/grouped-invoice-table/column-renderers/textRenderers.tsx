@@ -1,5 +1,6 @@
 import { Autocomplete, TextInput } from '@mantine/core';
 import type { IInvoice } from '@/shared/types';
+import { COMMENT_EMOJI_FONT_SIZE_TABLE } from '@/shared/model/comment-emojis';
 import type { GroupedInvoiceTableColumnRenderersParams, InvoiceColumnRenderer } from './types';
 import { DRAFT_INPUT_STYLE } from './types';
 
@@ -7,6 +8,10 @@ type TextColumnRenderers = Pick<
   Record<import('@/shared/types').InvoiceColumnId, InvoiceColumnRenderer>,
   'counterparty' | 'purpose' | 'contract_no' | 'invoice_no' | 'comment'
 >;
+
+/** Символы, выделяемые как эмодзи (размер у них свой, текст вокруг — обычный). */
+const EMOJI_SPLIT = /(\p{Extended_Pictographic})/gu;
+const IS_EMOJI = /\p{Extended_Pictographic}/u;
 
 /** Рендереры текстовых колонок и полей черновика (контрагент, назначение, договор, счёт, комментарий). */
 export function createTextColumnRenderers(
@@ -91,7 +96,29 @@ export function createTextColumnRenderers(
     comment: {
       width: 180,
       header: 'Комментарий',
-      renderCell: (invoice: IInvoice) => <>{invoice.comment || '—'}</>,
+      renderCell: (invoice: IInvoice) => {
+        const text = invoice.comment || '—';
+        if (!invoice.comment) return <>{text}</>;
+        const parts = text.split(EMOJI_SPLIT);
+        return (
+          <>
+            {parts.map((part, index) => {
+              if (IS_EMOJI.test(part)) {
+                return (
+                  <span
+                    key={index}
+                    style={{ fontSize: COMMENT_EMOJI_FONT_SIZE_TABLE, lineHeight: 1 }}
+                    role="img"
+                  >
+                    {part}
+                  </span>
+                );
+              }
+              return <span key={index}>{part}</span>;
+            })}
+          </>
+        );
+      },
       renderDraft: () => (
         <div style={DRAFT_INPUT_STYLE} className="draft-input-cell">
           <TextInput

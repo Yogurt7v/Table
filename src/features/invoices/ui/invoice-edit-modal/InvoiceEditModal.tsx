@@ -8,11 +8,13 @@ import {
   Group,
   Textarea,
   Select,
+  Box,
 } from '@mantine/core';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import type { IInvoice } from '@/shared/types';
 import { ConfirmModal } from '@/shared/components/ConfirmModal';
 import { useBeforeUnloadGuard } from '@/shared/hooks/useBeforeUnloadGuard';
+import { COMMENT_EMOJI_FONT_SIZE, COMMENT_EMOJIS } from '@/shared/model/comment-emojis';
 import type { DraftFieldErrors, DraftInvoiceForm } from '../../model/invoice-field-access';
 import { createEmptyDraft, validateDraftFields } from '../../model/invoice-field-access';
 
@@ -41,7 +43,26 @@ export function InvoiceEditModal({
   const [initialForm, setInitialForm] = useState<DraftInvoiceForm>(createEmptyDraft());
   const [errors, setErrors] = useState<DraftFieldErrors>({});
   const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
   const isEditMode = !!invoice;
+
+  const insertCommentEmoji = (emoji: string) => {
+    const textarea = commentRef.current;
+    const current = form.comment ?? '';
+    if (!textarea) {
+      setForm((prev) => ({ ...prev, comment: current + emoji }));
+      return;
+    }
+    const start = textarea.selectionStart ?? current.length;
+    const end = textarea.selectionEnd ?? current.length;
+    const next = current.slice(0, start) + emoji + current.slice(end);
+    setForm((prev) => ({ ...prev, comment: next }));
+    requestAnimationFrame(() => {
+      textarea.focus();
+      const pos = start + emoji.length;
+      textarea.setSelectionRange(pos, pos);
+    });
+  };
 
   const isDirty = useMemo(
     () => JSON.stringify(form) !== JSON.stringify(initialForm),
@@ -176,15 +197,53 @@ export function InvoiceEditModal({
           required
           error={errors.amount}
         />
-        <TextInput
-          label="Комментарий"
-          placeholder="Введите комментарий"
-          value={form.comment ?? ''}
-          onChange={(e) => {
-            const value = e.currentTarget.value;
-            setForm((prev) => ({ ...prev, comment: value }));
+        <Box
+          style={{
+            border: '1px solid var(--mantine-color-default-border)',
+            borderRadius: 'var(--mantine-radius-sm)',
+            overflow: 'hidden',
           }}
-        />
+        >
+          <Group gap="xs" px="xs" pt="xs">
+            {COMMENT_EMOJIS.map(({ emoji, label }) => (
+              <Button
+                key={emoji}
+                type="button"
+                variant="subtle"
+                size="sm"
+                px={6}
+                onClick={() => insertCommentEmoji(emoji)}
+                title={label}
+                aria-label={label}
+              >
+                <span
+                  role="img"
+                  aria-label={label}
+                  style={{ fontSize: COMMENT_EMOJI_FONT_SIZE, lineHeight: 1 }}
+                >
+                  {emoji}
+                </span>
+              </Button>
+            ))}
+          </Group>
+          <Textarea
+            ref={commentRef}
+            variant="unstyled"
+            placeholder="Введите комментарий"
+            autosize
+            minRows={2}
+            maxLength={2000}
+            value={form.comment ?? ''}
+            onChange={(e) => {
+              const value = e.currentTarget.value;
+              setForm((prev) => ({ ...prev, comment: value }));
+            }}
+            styles={{
+              label: { padding: '0 var(--mantine-spacing-xs)', marginBottom: 4 },
+              input: { padding: 'var(--mantine-spacing-xs)' },
+            }}
+          />
+        </Box>
         {isEditMode && canEditInitiator && (
           <Select
             label="Инициатор"

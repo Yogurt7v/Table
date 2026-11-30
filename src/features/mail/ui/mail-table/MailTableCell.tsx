@@ -3,7 +3,7 @@ import { IconLink } from '@tabler/icons-react';
 import { MAIL_DELIVERY_METHOD_EMOJI, MAIL_DELIVERY_METHOD_NAMES } from '@/shared/types';
 import type { MailColumnId } from '@/features/mail/model/mail-columns';
 import type { MailRow } from '@/features/mail/model/mail-row';
-import { COMMENT_EMOJI_FONT_SIZE } from '@/features/mail/model/mail-comment-emojis';
+import { COMMENT_EMOJI_FONT_SIZE_TABLE } from '@/shared/model/comment-emojis';
 import { MailAttachmentIndicator } from '@/features/mail/ui/indicators/MailAttachmentIndicator';
 import { formatMailDate, formatMailTimestamp } from '@/features/mail/model/mail-date';
 import {
@@ -75,7 +75,7 @@ export function MailTableCell({
               return (
                 <span
                   key={index}
-                  style={{ fontSize: COMMENT_EMOJI_FONT_SIZE, lineHeight: 1 }}
+                  style={{ fontSize: COMMENT_EMOJI_FONT_SIZE_TABLE, lineHeight: 1 }}
                   role="img"
                 >
                   {part}
