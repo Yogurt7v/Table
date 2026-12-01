@@ -8,7 +8,9 @@ import {
   Table,
   Text,
   Title,
+  useMantineTheme,
 } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import {
   getDocumentColumnWidth,
@@ -46,6 +48,8 @@ export function DocumentsTableGroup({
   pageSize,
   collapsed,
 }: DocumentsTableGroupProps) {
+  const theme = useMantineTheme();
+  const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`) ?? false;
   const totalPages = Math.max(1, Math.ceil(group.total / pageSize));
   const totalWidth = columns.reduce(
     (sum, column) => sum + getDocumentColumnWidth(column, data.sizing),
@@ -73,67 +77,68 @@ export function DocumentsTableGroup({
 
       {!collapsed && (
         <>
-          {/* Табличное представление (десктоп) */}
-          <Box visibleFrom="sm">
-            <ScrollArea type="auto" offsetScrollbars>
-              <Table
-                highlightOnHover
-                withTableBorder
-                withColumnBorders
-                style={{ minWidth: totalWidth, tableLayout: 'fixed' }}
-              >
-                <Table.Thead>
-                  <Table.Tr>
-                    {columns.map((column) => (
-                      <DocumentsTableResizableHeader
-                        key={column.id}
-                        column={column}
-                        width={getDocumentColumnWidth(column, data.sizing)}
-                        onWidthChange={handlers.onWidthChange}
-                        onWidthCommit={handlers.onWidthCommit}
-                      />
-                    ))}
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {group.documents.length === 0 ? (
+          {/* Табличное (десктоп) или карточки (мобильные): монтируем только активную ветку */}
+          {isMobile ? (
+            <Stack gap="sm">
+              <DocumentMobileCards
+                documents={group.documents}
+                visibleColumns={data.visibleColumns}
+                filesByDocument={data.filesByDocument}
+                commentsByDocument={data.commentsByDocument}
+                onOpenDocument={handlers.onOpenDocument}
+                highlightDocumentId={data.highlightDocumentId}
+              />
+            </Stack>
+          ) : (
+            <Box>
+              <ScrollArea type="auto" offsetScrollbars>
+                <Table
+                  highlightOnHover
+                  withTableBorder
+                  withColumnBorders
+                  style={{ minWidth: totalWidth, tableLayout: 'fixed' }}
+                >
+                  <Table.Thead>
                     <Table.Tr>
-                      <Table.Td colSpan={columns.length} ta="center" c="dimmed">
-                        Документов нет
-                      </Table.Td>
+                      {columns.map((column) => (
+                        <DocumentsTableResizableHeader
+                          key={column.id}
+                          column={column}
+                          width={getDocumentColumnWidth(column, data.sizing)}
+                          onWidthChange={handlers.onWidthChange}
+                          onWidthCommit={handlers.onWidthCommit}
+                        />
+                      ))}
                     </Table.Tr>
-                  ) : (
-                    group.documents.map((document) => (
-                      <DocumentsTableRow
-                        key={document.id}
-                        document={document}
-                        columns={columns}
-                        files={data.filesByDocument[document.id] ?? []}
-                        comments={data.commentsByDocument[document.id] ?? []}
-                        highlight={
-                          Boolean(data.highlightDocumentId) &&
-                          document.id === data.highlightDocumentId
-                        }
-                        onOpen={(tab) => handlers.onOpenDocument(document, tab)}
-                      />
-                    ))
-                  )}
-                </Table.Tbody>
-              </Table>
-            </ScrollArea>
-          </Box>
-
-          {/* Мобильное представление: карточки документов */}
-          <Stack hiddenFrom="sm" gap="sm">
-            <DocumentMobileCards
-              documents={group.documents}
-              visibleColumns={data.visibleColumns}
-              filesByDocument={data.filesByDocument}
-              commentsByDocument={data.commentsByDocument}
-              onOpenDocument={handlers.onOpenDocument}
-              highlightDocumentId={data.highlightDocumentId}
-            />
-          </Stack>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {group.documents.length === 0 ? (
+                      <Table.Tr>
+                        <Table.Td colSpan={columns.length} ta="center" c="dimmed">
+                          Документов нет
+                        </Table.Td>
+                      </Table.Tr>
+                    ) : (
+                      group.documents.map((document) => (
+                        <DocumentsTableRow
+                          key={document.id}
+                          document={document}
+                          columns={columns}
+                          files={data.filesByDocument[document.id] ?? []}
+                          comments={data.commentsByDocument[document.id] ?? []}
+                          highlight={
+                            Boolean(data.highlightDocumentId) &&
+                            document.id === data.highlightDocumentId
+                          }
+                          onOpen={(tab) => handlers.onOpenDocument(document, tab)}
+                        />
+                      ))
+                    )}
+                  </Table.Tbody>
+                </Table>
+              </ScrollArea>
+            </Box>
+          )}
 
           {/* Пагинация группы: только если страниц больше одной */}
           {group.total > pageSize && (
