@@ -6,6 +6,7 @@ import { authAs, resolveTestOrgId, firstObjectId, createInvoice } from '../utils
 
 const attachmentPath = path.join(os.tmpdir(), `partial-copy-${Date.now()}.txt`);
 const attachmentName = path.basename(attachmentPath);
+const remainderNote = 'Остаток. см историю.';
 
 test.beforeAll(() => {
   fs.writeFileSync(attachmentPath, 'файл для копии остатка');
@@ -29,13 +30,6 @@ test.describe('Частичная оплата: копия-остаток', () =
       counterparty: marker,
       amount: 10000,
       comment: originalComment,
-    });
-
-    await pb.collection('invoice_files').create({
-      invoice_id: invoice.id as string,
-      organization_id: orgId,
-      name: attachmentName,
-      file: new File([fs.readFileSync(attachmentPath)], attachmentName, { type: 'text/plain' }),
     });
 
     await loginViaUi(page, 'moderator');
@@ -66,7 +60,16 @@ test.describe('Частичная оплата: копия-остаток', () =
     });
     const copy = copies[0]!;
     expect(Number(copy.amount)).toBe(6000);
-    expect(copy.comment).toBe(`Остаток. см историю.\n${originalComment}`);
+    expect(copy.comment).toBe(`${remainderNote}\n${originalComment}`);
+
+    // Файл прикрепляется к оригиналу после создания копии: хук синхронизации
+    // invoice_files переносит его в уже существующую копию-остаток.
+    await pb.collection('invoice_files').create({
+      invoice_id: invoice.id as string,
+      organization_id: orgId,
+      name: attachmentName,
+      file: new File([fs.readFileSync(attachmentPath)], attachmentName, { type: 'text/plain' }),
+    });
 
     await expect
       .poll(async () => {
@@ -100,18 +103,19 @@ test.describe('Частичная оплата: копия-остаток', () =
       file: new File([fs.readFileSync(attachmentPath)], attachmentName, { type: 'text/plain' }),
     });
 
-    let copyId = '';
+    // Ключуемся на известном id оригинала: он доступен до оплаты, в отличие от
+    // id копии, который появляется асинхронно и создаёт гонку с проверкой файлов.
     await page.route('**/api/collections/invoice_files/records**', async (route) => {
       const url = route.request().url();
-      if (copyId && url.includes(encodeURIComponent(copyId))) {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ page: 1, perPage: 500, totalItems: 0, totalPages: 1, items: [] }),
-        });
+      if (url.includes(encodeURIComponent(invoice.id as string))) {
+        await route.continue();
         return;
       }
-      await route.continue();
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ page: 1, perPage: 500, totalItems: 0, totalPages: 1, items: [] }),
+      });
     });
 
     await loginViaUi(page, 'moderator');
@@ -132,7 +136,6 @@ test.describe('Частичная оплата: копия-остаток', () =
         const copies = await pb.collection('invoices').getFullList({
           filter: `original_invoice_id = "${invoice.id as string}"`,
         });
-        copyId = copies[0]?.id ?? '';
         return copies.length;
       })
       .toBe(1);

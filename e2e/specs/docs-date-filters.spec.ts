@@ -7,6 +7,10 @@ import {
   payInvoiceFull,
   todayIso,
 } from '../utils/pb';
+import dayjs from 'dayjs';
+import 'dayjs/locale/ru.js';
+
+dayjs.locale('ru');
 
 test.describe('Документы: фильтр по периодам дат', () => {
   test('период оплаты и период счёта фильтруют документы', async ({ page }) => {
@@ -31,7 +35,10 @@ test.describe('Документы: фильтр по периодам дат', (
 
     const paymentInput = page.getByRole('button', { name: 'Период оплаты' });
     await paymentInput.click();
-    const todayCell = page.getByRole('dialog').getByRole('button', { name: /28 октября 2026/ });
+    const today = dayjs().format('D MMMM YYYY');
+    const todayCell = page
+      .getByRole('dialog')
+      .getByRole('button', { name: today, exact: true });
     await todayCell.click();
     await page.waitForTimeout(300);
 
