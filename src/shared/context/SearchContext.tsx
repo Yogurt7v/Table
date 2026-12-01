@@ -11,14 +11,25 @@ interface SearchContextValue {
 
 const SearchContext = createContext<SearchContextValue | null>(null);
 
+const SEARCH_MIN_LENGTH = 3;
+const SEARCH_DEBOUNCE_MS = 400;
+
 export function SearchProvider({ children }: { children: ReactNode }) {
   const [searchText, setSearchText] = useState('');
-  const [debouncedSearchText] = useDebouncedValue(searchText, 500);
+  const [debouncedSearchText] = useDebouncedValue(searchText, SEARCH_DEBOUNCE_MS);
+  const effectiveDebouncedSearchText =
+    debouncedSearchText.trim().length >= SEARCH_MIN_LENGTH ? debouncedSearchText : '';
   const [searchAll, setSearchAll] = useState(false);
 
   return (
     <SearchContext.Provider
-      value={{ searchText, setSearchText, debouncedSearchText, searchAll, setSearchAll }}
+      value={{
+        searchText,
+        setSearchText,
+        debouncedSearchText: effectiveDebouncedSearchText,
+        searchAll,
+        setSearchAll,
+      }}
     >
       {children}
     </SearchContext.Provider>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDebouncedValue } from '@mantine/hooks';
 import {
   MAIL_DELIVERY_METHOD_NAMES,
   type IAccountingObject,
@@ -52,7 +53,10 @@ export function useMailSectionData(orgId: string, tab: MailType) {
   const thread = useOrgMailThread(orgId);
 
   const filters = useMailFilters();
-  const isSearchMode = filters.filters.search.trim() !== '';
+  const [debouncedSearch] = useDebouncedValue(filters.filters.search, 400);
+  const effectiveSearch =
+    debouncedSearch.trim().length >= 3 ? debouncedSearch.trim() : '';
+  const isSearchMode = effectiveSearch.length >= 3;
 
   const [page, setPage] = useState(1);
 
@@ -65,7 +69,7 @@ export function useMailSectionData(orgId: string, tab: MailType) {
   const incoming = useIncomingMails(orgId, query);
   const outgoing = useOutgoingMails(orgId, query);
 
-  const foldedQuery = foldSearchText(filters.filters.search);
+  const foldedQuery = foldSearchText(effectiveSearch);
 
   const allQuery = useMemo(() => {
     const result = { ...filters.query };
@@ -235,7 +239,7 @@ export function useMailSectionData(orgId: string, tab: MailType) {
       filters.setSearch(value);
       setPage(1);
     },
-    [filters],
+    [filters, setPage],
   );
 
   return {

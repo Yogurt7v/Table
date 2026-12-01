@@ -86,8 +86,11 @@ export function useDocsPage() {
     [],
   );
 
+  const SEARCH_MIN_LENGTH = 3;
   const [search, setSearch] = useState(storedFilters?.search ?? '');
-  const [debouncedSearch] = useDebouncedValue(search, 500);
+  const [debouncedSearch] = useDebouncedValue(search, 400);
+  const effectiveDebouncedSearch =
+    debouncedSearch.trim().length >= SEARCH_MIN_LENGTH ? debouncedSearch : '';
   const [statusFilter, setStatusFilter] = useState<DocumentStatusFilter | null>(
     storedFilters?.statusFilter ?? null,
   );
@@ -202,8 +205,8 @@ export function useDocsPage() {
 
   const commentSearchQuery = useDocumentCommentSearch(
     currentOrgId,
-    debouncedSearch,
-    debouncedSearch.trim().length > 0,
+    effectiveDebouncedSearch,
+    effectiveDebouncedSearch.trim().length >= SEARCH_MIN_LENGTH,
   );
   const matchingCommentIds = useMemo(
     () => new Set(commentSearchQuery.data ?? []),
@@ -239,7 +242,7 @@ export function useDocsPage() {
     documentsData: documentsQuery.data,
     filesData: filesQuery.data,
     commentsData: commentsQuery.data,
-    debouncedSearch,
+    debouncedSearch: effectiveDebouncedSearch,
     filterCounterparty,
     filterResponsibleIds,
     matchingCommentIds,
