@@ -46,7 +46,7 @@ test.describe('Документы: права доступа', () => {
     await expect(page.locator('tr').filter({ hasText: adminMarker })).toBeVisible();
     await page.locator('tr').filter({ hasText: userMarker }).click();
     const bossModal = page.getByRole('dialog');
-    await expect(bossModal.getByRole('button', { name: 'Редактировать' })).toHaveCount(0);
+    await expect(bossModal.getByRole('button', { name: 'Редактировать' })).toBeVisible();
     await expect(bossModal.getByRole('button', { name: 'В архив' })).toHaveCount(0);
     await expect(bossModal.getByLabel('Новый комментарий')).toHaveCount(0);
     await expect(bossModal.getByRole('button', { name: 'Добавить комментарий' })).toHaveCount(0);

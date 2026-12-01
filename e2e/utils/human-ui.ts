@@ -204,7 +204,7 @@ export async function editInvoice(
   await expect(modal).toBeVisible();
   if (changes.amount) await modal.getByLabel('Сумма').fill(changes.amount);
   if (changes.invoiceNo) await modal.getByLabel('Номер счёта').fill(changes.invoiceNo);
-  if (changes.comment) await modal.getByLabel('Комментарий').fill(changes.comment);
+  if (changes.comment) await modal.getByPlaceholder('Введите комментарий').fill(changes.comment);
   await modal.getByRole('button', { name: 'Сохранить' }).click();
   await expect(modal).toBeHidden();
 }
