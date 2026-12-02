@@ -94,12 +94,16 @@ export function useDocsPage() {
   const [statusFilter, setStatusFilter] = useState<DocumentStatusFilter | null>(
     storedFilters?.statusFilter ?? null,
   );
-  const [sortOrder, setSortOrder] = useState<'new' | 'old' | null>(storedFilters?.sortOrder ?? null);
+  const [sortOrder, setSortOrder] = useState<'new' | 'old' | null>(
+    storedFilters?.sortOrder ?? null,
+  );
   const [filterObjectIds, setFilterObjectIds] = useState<string[]>(
     Array.isArray(storedFilters?.filterObjectIds) ? storedFilters.filterObjectIds : [],
   );
   const [filterPaymentDate, setFilterPaymentDate] = useState<string | null>(null);
-  const [filterCounterparty, setFilterCounterparty] = useState(storedFilters?.filterCounterparty ?? '');
+  const [filterCounterparty, setFilterCounterparty] = useState(
+    storedFilters?.filterCounterparty ?? '',
+  );
   const [filterResponsibleIds, setFilterResponsibleIds] = useState<string[]>(
     Array.isArray(storedFilters?.filterResponsibleIds) ? storedFilters.filterResponsibleIds : [],
   );
@@ -235,6 +239,7 @@ export function useDocsPage() {
     filesByDocument,
     commentsByDocument,
     visibleDocuments,
+    unconfirmedCount,
     groups,
   } = useDocsPageDerived({
     currentOrgId,
@@ -358,6 +363,7 @@ export function useDocsPage() {
     filesByDocument,
     commentsByDocument,
     visibleDocuments,
+    unconfirmedCount,
     groups,
     handleClearSearch,
     handleOpenDocument,

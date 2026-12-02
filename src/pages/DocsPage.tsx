@@ -90,9 +90,11 @@ export function DocsPage() {
                 <IconSettings size={20} />
               </ActionIcon>
             </Tooltip>
-            <Text size="sm" c="dimmed">
-              {page.visibleDocuments.length}
-            </Text>
+            {page.unconfirmedCount > 0 && (
+              <Text size="sm" c="dimmed">
+                {page.unconfirmedCount}
+              </Text>
+            )}
           </Group>
         </Group>
 
