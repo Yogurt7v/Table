@@ -12,27 +12,24 @@ interface ChangelogModalProps {
 export function ChangelogModal({ opened, onClose }: ChangelogModalProps) {
   const [releases, setReleases] = useState<ChangelogRelease[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!opened) return;
 
     // Флаг не даёт записать результат запроса в уже закрытое окно.
     let active = true;
-    setLoading(true);
-    setError(null);
 
     loadChangelog()
       .then((data) => {
-        if (active) setReleases(data);
+        if (active) {
+          setReleases(data);
+          setError(null);
+        }
       })
       .catch((reason: unknown) => {
         if (active) {
           setError(reason instanceof Error ? reason.message : 'Не удалось загрузить изменения');
         }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
       });
 
     return () => {
@@ -78,13 +75,6 @@ export function ChangelogModal({ opened, onClose }: ChangelogModalProps) {
             </Accordion.Item>
           ))}
         </Accordion>
-      )}
-
-      {/* Индикатор чтения: данные подгружаются только при открытии окна */}
-      {loading && !error && (
-        <Text size="sm" c="dimmed">
-          Загружаем изменения…
-        </Text>
       )}
     </Modal>
   );
