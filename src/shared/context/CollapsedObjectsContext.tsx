@@ -26,6 +26,10 @@ function writeStorage(orgId: string, ids: Set<string>) {
   localStorage.setItem(`collapsed-objects:${orgId}`, JSON.stringify([...ids]));
 }
 
+/**
+ * Хранит свёрнутые объекты учёта отдельно для каждой организации и даёт
+ * потребителям чтение и переключение состояния через `useCollapsedObjects`.
+ */
 export function CollapsedObjectsProvider({
   orgId,
   objectIds,
@@ -36,6 +40,15 @@ export function CollapsedObjectsProvider({
   children: ReactNode;
 }) {
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => readStorage(orgId));
+
+  // orgId меняется при переключении организации без размонтирования провайдера.
+  // Подменяем состояние до коммита, чтобы потребители не видели чужие свёрнутые
+  // объекты ни на один кадр и не записали их под новым ключом.
+  const [prevOrgId, setPrevOrgId] = useState(orgId);
+  if (prevOrgId !== orgId) {
+    setPrevOrgId(orgId);
+    setCollapsedIds(readStorage(orgId));
+  }
 
   const toggle = useCallback(
     (id: string) => {
