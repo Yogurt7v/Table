@@ -57,19 +57,19 @@ createRoot(document.getElementById('root')!).render(
         <Notifications />
         <DatesProvider settings={{ locale: 'ru' }}>
           <BrowserRouter>
-            <AuthProvider>
-              <OrgProvider>
-                <OrgPrimaryProvider>
-                  <SearchProvider>
-                    <InvoiceNavigationProvider>
-                      <ErrorBoundary>
+            <ErrorBoundary>
+              <AuthProvider>
+                <OrgProvider>
+                  <OrgPrimaryProvider>
+                    <SearchProvider>
+                      <InvoiceNavigationProvider>
                         <App />
-                      </ErrorBoundary>
-                    </InvoiceNavigationProvider>
-                  </SearchProvider>
-                </OrgPrimaryProvider>
-              </OrgProvider>
-            </AuthProvider>
+                      </InvoiceNavigationProvider>
+                    </SearchProvider>
+                  </OrgPrimaryProvider>
+                </OrgProvider>
+              </AuthProvider>
+            </ErrorBoundary>
           </BrowserRouter>
         </DatesProvider>
       </MantineProvider>
