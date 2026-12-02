@@ -66,13 +66,12 @@ export function OrgProvider({ children }: { children: ReactNode }) {
 
   const currentOrg = organizations.find((o) => o.id === currentOrgId);
 
-  return (
-    <OrgContext.Provider
-      value={{ currentOrgId, setCurrentOrgId, currentOrg, organizations, organizationsLoading }}
-    >
-      {children}
-    </OrgContext.Provider>
+  const value = useMemo(
+    () => ({ currentOrgId, setCurrentOrgId, currentOrg, organizations, organizationsLoading }),
+    [currentOrgId, setCurrentOrgId, currentOrg, organizations, organizationsLoading],
   );
+
+  return <OrgContext.Provider value={value}>{children}</OrgContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

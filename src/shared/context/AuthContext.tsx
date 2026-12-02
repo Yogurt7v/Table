@@ -1,4 +1,12 @@
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  type ReactNode,
+} from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { pb } from '@/api/client';
@@ -113,18 +121,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const showExpiredModal = sessionExpired && location.pathname !== '/login' && !!pb.authStore.token;
 
+  const value = useMemo(
+    () => ({
+      user,
+      isAuthenticated: !!user,
+      isLoading,
+      sessionExpired,
+      login,
+      logout,
+      reauthenticate,
+    }),
+    [user, isLoading, sessionExpired, login, logout, reauthenticate],
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: !!user,
-        isLoading,
-        sessionExpired,
-        login,
-        logout,
-        reauthenticate,
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {children}
       {showExpiredModal && (
         <SessionExpiredModal
