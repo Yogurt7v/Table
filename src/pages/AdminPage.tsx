@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Anchor, Container, Group, Tabs, Text, Title } from '@mantine/core';
+import { ActionIcon, Anchor, Container, Group, Tabs, Text, Title } from '@mantine/core';
+import { IconHistory } from '@tabler/icons-react';
 import { BreadcrumbsNav } from '@/shared/components/BreadcrumbsNav';
 import { useOrg } from '@/shared/context/OrgContext';
 import { useUsers, useDeleteUser } from '@/features/admin/hooks/useUsers';
@@ -16,6 +17,7 @@ import { DeletedDocumentsSection } from '@/features/admin/ui/deleted-documents-s
 import type { OrgDeleteStats } from '@/features/admin/ui/org-modals/DeleteOrgModal';
 import { AdminUserModals } from '@/features/admin/ui/admin-page/AdminUserModals';
 import { AdminOrgModals } from '@/features/admin/ui/admin-page/AdminOrgModals';
+import { ChangelogModal } from '@/features/admin/ui/changelog-modal/ChangelogModal';
 import { useAdminPageData } from '@/features/admin/ui/admin-page/useAdminPageData';
 import { useAdminPageTabs } from '@/features/admin/ui/admin-page/useAdminPageTabs';
 import { useAdminPageOrgs } from '@/features/admin/ui/admin-page/useAdminPageOrgs';
@@ -27,7 +29,7 @@ import { ORG_COLOR_NAME } from '@/shared/utils/org-colors';
  * Страница администрирования: организации, пользователи и архивы.
  * Здесь только композиция: данные даёт `useAdminPageData`, вкладки и параметры
  * адреса — `useAdminPageTabs`, действия с организациями — `useAdminPageOrgs`,
- * модальные окна — `AdminUserModals` и `AdminOrgModals`.
+ * модальные окна — `AdminUserModals`, `AdminOrgModals` и `ChangelogModal`.
  *
  * Вкладку архива писем гейтит почтовый флаг, а не строка роли: у `deleted_*`
  * пустой `listRule`, и скрыть вкладку — единственная клиентская проверка.
@@ -48,6 +50,7 @@ export function AdminPage() {
   const [createOpened, setCreateOpened] = useState(false);
   const [editUserTarget, setEditUserTarget] = useState<IUser | null>(null);
   const [deleteUserTarget, setDeleteUserTarget] = useState<AdminUserTarget | null>(null);
+  const [changelogOpened, setChangelogOpened] = useState(false);
 
   const data = useAdminPageData({
     editOrgId: orgs.editOrgId,
@@ -59,6 +62,7 @@ export function AdminPage() {
 
   const isRestricted = !!(currentOrgId && currentRole !== 'admin' && currentRole !== 'moderator');
   const canEditUsers = currentRole === 'admin' || currentRole === 'moderator';
+  const canViewChangelog = currentRole === 'admin' || currentRole === 'moderator';
   const canDeleteUsers = currentRole === 'admin';
   const canManageMailPermissions = currentRole === 'admin' || currentRole === 'moderator';
   const canDelete = currentRole === 'admin';
@@ -171,13 +175,25 @@ export function AdminPage() {
         )}
       </Tabs>
 
-      {/* Подвал страницы */}
-      <Text size="sm" c="dimmed" ta="center" mt="auto" pt="xl">
-        © {new Date().getFullYear()} Реестры счетов ·{' '}
-        <Anchor href="https://github.com/Yogurt7v/Table" target="_blank" rel="noreferrer">
-          Исходный код
-        </Anchor>
-      </Text>
+      {/* Подвал страницы: копирайт и кнопка просмотра изменений */}
+      <Group justify="center" gap="xs" mt="auto" pt="xl" wrap="nowrap">
+        <Text size="sm" c="dimmed" ta="center">
+          © {new Date().getFullYear()} Реестры счетов ·{' '}
+          <Anchor href="https://github.com/Yogurt7v/Table" target="_blank" rel="noreferrer">
+            Исходный код
+          </Anchor>
+        </Text>
+        {canViewChangelog && (
+          <ActionIcon
+            variant="light"
+            aria-label="Что нового"
+            title="Что нового"
+            onClick={() => setChangelogOpened(true)}
+          >
+            <IconHistory size={16} stroke={1.8} />
+          </ActionIcon>
+        )}
+      </Group>
 
       {/* Модальные окна пользователей: создание, редактирование, удаление */}
       <AdminUserModals
@@ -226,6 +242,9 @@ export function AdminPage() {
           onConfirm: orgs.confirmDeleteOrg,
         }}
       />
+
+      {/* Окно «Что нового»: читает changelog.txt только после нажатия кнопки */}
+      <ChangelogModal opened={changelogOpened} onClose={() => setChangelogOpened(false)} />
     </Container>
   );
 }

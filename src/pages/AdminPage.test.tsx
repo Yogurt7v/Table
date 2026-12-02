@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLocation } from 'react-router-dom';
@@ -812,6 +812,41 @@ describe('AdminPage', () => {
       await actor.click(screen.getByRole('tab', { name: 'Пользователи' }));
 
       await waitFor(() => expect(search()).toBe('?tab=users'));
+    });
+  });
+
+  describe('Кнопка «Что нового»', () => {
+    let fetchMock: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
+      vi.stubGlobal('fetch', fetchMock);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('админ видит кнопку в подвале и открывает окно изменений', async () => {
+      const actor = userEvent.setup();
+      renderPage();
+
+      await screen.findByRole('heading', { name: 'Администрирование', level: 3 });
+      await actor.click(screen.getByRole('button', { name: 'Что нового' }));
+
+      expect(await screen.findByRole('dialog', { name: 'Что нового' })).toBeInTheDocument();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('модератор тоже видит кнопку', async () => {
+      pbState.data.organization_users = [
+        member({ id: 'ou1', user_id: adminUser.id, role: 'moderator' }),
+      ];
+
+      renderPage();
+
+      await screen.findByRole('heading', { name: 'Администрирование', level: 3 });
+      expect(screen.getByRole('button', { name: 'Что нового' })).toBeInTheDocument();
     });
   });
 });
