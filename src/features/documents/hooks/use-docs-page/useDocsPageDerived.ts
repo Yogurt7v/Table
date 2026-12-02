@@ -1,6 +1,7 @@
 import { useMemo, type Dispatch, type SetStateAction } from 'react';
 import type { IAccountingObject, IDocument, IDocumentComment, IDocumentFile } from '@/shared/types';
 import type { DocumentGroup } from '@/features/documents/ui/documents-table/DocumentsTable';
+import { countUnconfirmedDocuments } from '@/features/documents/model/document-counts';
 import { isDocumentCompleted } from '@/features/documents/model/document-columns';
 import { localDateToDateKey } from '@/features/mail/model/mail-date';
 import { foldSearchText, matchesFolded } from '@/shared/utils/search-text';
@@ -190,6 +191,11 @@ export function useDocsPageDerived({
     invoiceDateById,
   ]);
 
+  const unconfirmedCount = useMemo(
+    () => countUnconfirmedDocuments(visibleDocuments),
+    [visibleDocuments],
+  );
+
   const groups = useMemo<DocumentGroup[]>(() => {
     return objects
       .map((object) => {
@@ -202,10 +208,7 @@ export function useDocsPageDerived({
             if (sortOrder === 'old') {
               return (a.created ?? '').localeCompare(b.created ?? '');
             }
-            return (
-              (b.created ?? '').localeCompare(a.created ?? '') ||
-              (b.seq ?? 0) - (a.seq ?? 0)
-            );
+            return (b.created ?? '').localeCompare(a.created ?? '') || (b.seq ?? 0) - (a.seq ?? 0);
           });
         const totalPages = Math.max(1, Math.ceil(objectDocuments.length / pageSize));
         const page = Math.min(pages[object.id] ?? 1, totalPages);
@@ -213,6 +216,7 @@ export function useDocsPageDerived({
           objectId: object.id,
           objectName: object.name,
           total: objectDocuments.length,
+          unconfirmed: countUnconfirmedDocuments(objectDocuments),
           page,
           documents: objectDocuments.slice((page - 1) * pageSize, page * pageSize),
         };
@@ -228,6 +232,7 @@ export function useDocsPageDerived({
     filesByDocument,
     commentsByDocument,
     visibleDocuments,
+    unconfirmedCount,
     groups,
   };
 }

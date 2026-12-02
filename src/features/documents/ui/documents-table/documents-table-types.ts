@@ -1,12 +1,13 @@
 import type { DocumentColumnId, IDocument, IDocumentComment, IDocumentFile } from '@/shared/types';
 import type { DocumentColumnSizing } from '@/features/documents/model/document-columns';
 
-/** Группа документов одного объекта учёта: заголовок, страница и общая длина. */
+/** Группа документов одного объекта учёта: заголовок, страница и счётчики. */
 export interface DocumentGroup {
   objectId: string;
   objectName: string;
   documents: IDocument[];
   total: number;
+  unconfirmed: number;
   page: number;
 }
 
