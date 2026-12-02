@@ -58,7 +58,7 @@ export function DocumentsTableGroup({
 
   return (
     <Paper withBorder p="sm" style={{ borderLeft: '3px solid var(--org-color, #228be6)' }}>
-      {/* Заголовок группы: имя объекта учёта и число документов, клик сворачивает группу */}
+      {/* Заголовок группы: имя объекта и число неподтверждённых документов, клик сворачивает группу */}
       <Group
         justify="space-between"
         mb="xs"
@@ -70,9 +70,11 @@ export function DocumentsTableGroup({
           {collapsed ? <IconChevronRight size={16} /> : <IconChevronDown size={16} />}
           <Title order={5}>{group.objectName}</Title>
         </Group>
-        <Text size="sm" c="dimmed">
-          {group.total}
-        </Text>
+        {group.unconfirmed > 0 && (
+          <Text size="sm" c="dimmed">
+            {group.unconfirmed}
+          </Text>
+        )}
       </Group>
 
       {!collapsed && (

@@ -25,7 +25,10 @@ const document: IDocument = {
   is_deleted: false,
 };
 
-function renderTable(visibleColumns: DocumentColumnId[]) {
+function renderTable(
+  visibleColumns: DocumentColumnId[],
+  { total = 1, unconfirmed = 1 }: { total?: number; unconfirmed?: number } = {},
+) {
   return render(
     <MantineProvider>
       <DocumentsTable
@@ -34,7 +37,8 @@ function renderTable(visibleColumns: DocumentColumnId[]) {
             objectId: 'obj-1',
             objectName: 'Объект 1',
             documents: [document],
-            total: 1,
+            total,
+            unconfirmed,
             page: 1,
           },
         ]}
@@ -65,5 +69,16 @@ describe('DocumentsTable', () => {
     renderTable(['counterparty', 'amount']);
     const headers = screen.getAllByRole('columnheader');
     expect(headers.map((header) => header.textContent)).toEqual(['Контрагент', 'Сумма']);
+  });
+
+  it('показывает число неподтверждённых документов вместо общего количества', () => {
+    renderTable(['counterparty'], { total: 17, unconfirmed: 7 });
+    expect(screen.getByText('7')).toBeInTheDocument();
+    expect(screen.queryByText('17')).not.toBeInTheDocument();
+  });
+
+  it('скрывает счётчик, когда неподтверждённых документов нет', () => {
+    renderTable(['counterparty'], { total: 17, unconfirmed: 0 });
+    expect(screen.queryByText('17')).not.toBeInTheDocument();
   });
 });
