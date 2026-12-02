@@ -1,11 +1,12 @@
 import dayjs from 'dayjs';
-import type { DocumentHistoryChange, DocumentHistoryPayloadV2, IDocument } from '@/shared/types';
+import type { IDocument } from '@/shared/types';
 import {
   DOCUMENT_FIELD_LABELS,
   HIDDEN_FIELDS,
   HISTORY_TRIGGER_LABELS,
 } from './document-card-modal-constants';
 import type { DocumentForm } from './document-card-modal-types';
+import type { DocumentHistoryChange, DocumentHistoryPayloadV2 } from '../../model/types';
 
 /** Пустая копия реквизитов документа — состояние формы редактирования по умолчанию. */
 export function emptyForm(document: IDocument): DocumentForm {
@@ -21,8 +22,16 @@ export function emptyForm(document: IDocument): DocumentForm {
   };
 }
 
-function isHistoryV2(data: Record<string, unknown>): data is DocumentHistoryPayloadV2 {
-  return data['v'] === 2 && Array.isArray(data['changes']) && typeof data['meta'] === 'object';
+function isHistoryV2(data: object): data is DocumentHistoryPayloadV2 {
+  return (
+    'v' in data &&
+    data.v === 2 &&
+    'changes' in data &&
+    Array.isArray(data.changes) &&
+    'meta' in data &&
+    typeof data.meta === 'object' &&
+    data.meta !== null
+  );
 }
 
 function formatDate(value: unknown): string {

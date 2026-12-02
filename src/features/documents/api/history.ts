@@ -1,16 +1,15 @@
 /** Запись истории изменений документа. */
 
 import { pb } from '@/api/client';
+import type { DocumentHistoryType, IDocumentHistory } from '@/shared/types';
+import { DOCUMENT_HISTORY_COLLECTION } from './constants.ts';
+import { normalizeDocumentHistory } from './normalize.ts';
+import { currentActorId, currentActorName } from './shared.ts';
 import type {
   DocumentHistoryChange,
   DocumentHistoryPayloadV2,
   DocumentHistorySource,
-  DocumentHistoryType,
-  IDocumentHistory,
-} from '@/shared/types';
-import { DOCUMENT_HISTORY_COLLECTION } from './constants.ts';
-import { normalizeDocumentHistory } from './normalize.ts';
-import { currentActorId, currentActorName } from './shared.ts';
+} from '../model/types.ts';
 
 interface CreateDocumentHistoryOptions {
   source?: DocumentHistorySource;
@@ -45,8 +44,7 @@ export async function createDocumentHistory(
           source: options.source,
           changes: options.changes,
           meta:
-            options.meta ??
-            (Object.keys(previousData).length > 0 ? { legacy: previousData } : {}),
+            options.meta ?? (Object.keys(previousData).length > 0 ? { legacy: previousData } : {}),
         });
 
   return normalizeDocumentHistory(

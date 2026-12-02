@@ -2,9 +2,6 @@
 
 import { pb } from '@/api/client';
 import type {
-  DocumentHistoryChange,
-  DocumentHistoryPayloadV2,
-  DocumentHistorySource,
   DocumentHistoryType,
   IDocument,
   IDocumentComment,
@@ -19,6 +16,11 @@ import { createDocumentHistory } from './history.ts';
 import { normalizeDocument, normalizeDocumentComment, normalizeDocumentFile } from './normalize.ts';
 import { getDocumentFiles, getNextDocumentSeq } from './reads.ts';
 import { currentActorId, currentActorName } from './shared.ts';
+import type {
+  DocumentHistoryChange,
+  DocumentHistoryPayloadV2,
+  DocumentHistorySource,
+} from '../model/types.ts';
 
 interface HistoryWriteOptions {
   source?: DocumentHistorySource;
@@ -184,7 +186,12 @@ export async function updateDocumentStatus(
     },
   );
 
-  return updateDocumentWithHistory(document, payload, 'status_changed', historyPayload({ source: 'ui', changes }));
+  return updateDocumentWithHistory(
+    document,
+    payload,
+    'status_changed',
+    historyPayload({ source: 'ui', changes }),
+  );
 }
 
 /** Загружает файл документа, при необходимости отмечает документ предоставленным. */
@@ -255,7 +262,8 @@ export async function deleteDocumentFile(
     document.confirmed_file_id ?? '',
     payload.confirmed_file_id ?? document.confirmed_file_id ?? '',
     {
-      from_label: document.confirmed_file_id === file.id ? file.name : document.confirmed_file_id ?? '',
+      from_label:
+        document.confirmed_file_id === file.id ? file.name : (document.confirmed_file_id ?? ''),
       to_label: payload.confirmed_file_id ?? '',
     },
   );
