@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
 
 interface SearchContextValue {
@@ -21,19 +21,18 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     debouncedSearchText.trim().length >= SEARCH_MIN_LENGTH ? debouncedSearchText : '';
   const [searchAll, setSearchAll] = useState(false);
 
-  return (
-    <SearchContext.Provider
-      value={{
-        searchText,
-        setSearchText,
-        debouncedSearchText: effectiveDebouncedSearchText,
-        searchAll,
-        setSearchAll,
-      }}
-    >
-      {children}
-    </SearchContext.Provider>
+  const value = useMemo(
+    () => ({
+      searchText,
+      setSearchText,
+      debouncedSearchText: effectiveDebouncedSearchText,
+      searchAll,
+      setSearchAll,
+    }),
+    [searchText, effectiveDebouncedSearchText, searchAll],
   );
+
+  return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

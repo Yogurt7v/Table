@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from 'react';
 import { dateKeyToLocalDate } from '@/features/mail/model/mail-date';
 
 interface InvoiceNavigationContextValue {
@@ -45,21 +45,31 @@ export function InvoiceNavigationProvider({ children }: { children: ReactNode })
     setHighlightDateCandidates([]);
   }, []);
 
+  const value = useMemo(
+    () => ({
+      selectedDate,
+      setSelectedDate,
+      highlightedInvoiceId,
+      highlightRequestId,
+      highlightDateCandidates,
+      requestHighlight,
+      requestHighlightWithCandidates,
+      clearHighlight,
+    }),
+    [
+      selectedDate,
+      setSelectedDate,
+      highlightedInvoiceId,
+      highlightRequestId,
+      highlightDateCandidates,
+      requestHighlight,
+      requestHighlightWithCandidates,
+      clearHighlight,
+    ],
+  );
+
   return (
-    <InvoiceNavigationContext.Provider
-      value={{
-        selectedDate,
-        setSelectedDate,
-        highlightedInvoiceId,
-        highlightRequestId,
-        highlightDateCandidates,
-        requestHighlight,
-        requestHighlightWithCandidates,
-        clearHighlight,
-      }}
-    >
-      {children}
-    </InvoiceNavigationContext.Provider>
+    <InvoiceNavigationContext.Provider value={value}>{children}</InvoiceNavigationContext.Provider>
   );
 }
 

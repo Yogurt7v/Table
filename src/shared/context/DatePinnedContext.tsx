@@ -1,4 +1,4 @@
-import { createContext, useContext, useCallback, useState, type ReactNode } from 'react';
+import { createContext, useContext, useCallback, useMemo, useState, type ReactNode } from 'react';
 
 interface DatePinnedContextValue {
   pinned: boolean;
@@ -45,11 +45,9 @@ export function DatePinnedProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return (
-    <DatePinnedContext.Provider value={{ pinned, registerAnchor }}>
-      {children}
-    </DatePinnedContext.Provider>
-  );
+  const value = useMemo(() => ({ pinned, registerAnchor }), [pinned, registerAnchor]);
+
+  return <DatePinnedContext.Provider value={value}>{children}</DatePinnedContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
