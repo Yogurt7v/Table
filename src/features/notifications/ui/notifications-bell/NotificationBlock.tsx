@@ -184,9 +184,8 @@ export function NotificationBlock({
       handleClick();
     }
   };
-
-  // Рендер: шапка (статус, автор, непрочитанность, дата, раскрытие), событие с суммой
-  // и раскрытое сообщение.
+  // Рендер: шапка (статус, автор, непрочитанность, дата, раскрытие), событие с суммой,
+  // раскрытое сообщение и подпись объекта внизу.
   return (
     <Paper
       withBorder
@@ -258,6 +257,13 @@ export function NotificationBlock({
       {expanded && hasExtra && (
         <Text size="sm" c="dimmed" mt={4} style={{ whiteSpace: 'pre-wrap' }}>
           {renderNotificationText(notification.message, notification.amount)}
+        </Text>
+      )}
+
+      {/* Подпись объекта: имя объекта мелким шрифтом внизу карточки */}
+      {notification.object_name && (
+        <Text size="xs" c="dimmed" mt={4} truncate data-testid="notification-object-name">
+          {notification.object_name}
         </Text>
       )}
     </Paper>
