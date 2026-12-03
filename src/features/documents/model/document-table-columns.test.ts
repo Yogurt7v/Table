@@ -24,8 +24,8 @@ describe('document table columns', () => {
       'purpose',
       'amount',
       'payment_date',
-      'confirmed',
       'provided',
+      'confirmed',
       'files',
       'comments',
     ]);

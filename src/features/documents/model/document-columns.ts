@@ -34,8 +34,8 @@ export const DEFAULT_DOCUMENT_COLUMNS: DocumentColumnId[] = [
   'purpose',
   'amount',
   'payment_date',
-  'confirmed',
   'provided',
+  'confirmed',
   'files',
   'comments',
 ];
