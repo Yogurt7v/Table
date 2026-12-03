@@ -1,7 +1,11 @@
 import { Box, Group, Paper, Stack, Text } from '@mantine/core';
-import { IconCheck, IconPaperclip, IconMessage, IconX } from '@tabler/icons-react';
+import { IconPaperclip, IconMessage } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import type { DocumentColumnId, IDocument, IDocumentComment, IDocumentFile } from '@/shared/types';
+import {
+  DocumentStatusIcon,
+  type DocumentStatusKind,
+} from '@/shared/components/DocumentStatusIcon';
 import { formatAmountRub } from '@/shared/utils/format-currency';
 
 interface DocumentMobileCardsProps {
@@ -13,11 +17,23 @@ interface DocumentMobileCardsProps {
   highlightDocumentId?: string | null;
 }
 
-function StatusCell({ value, label }: { value: boolean; label: string }) {
-  return value ? (
-    <IconCheck size={18} color="var(--mantine-color-green-6)" aria-label={label} />
-  ) : (
-    <IconX size={18} color="var(--mantine-color-gray-5)" aria-label={`Не ${label.toLowerCase()}`} />
+function StatusCell({
+  value,
+  label,
+  kind,
+}: {
+  value: boolean;
+  label: string;
+  kind: DocumentStatusKind;
+}) {
+  return (
+    <DocumentStatusIcon
+      kind={kind}
+      value={value}
+      size={18}
+      color={value ? 'var(--mantine-color-green-6)' : 'var(--mantine-color-gray-5)'}
+      aria-label={value ? label : `Не ${label.toLowerCase()}`}
+    />
   );
 }
 
@@ -118,12 +134,12 @@ export function DocumentMobileCards({
 
             {shows('provided') && (
               <Group gap="xs" mt="xs" wrap="wrap">
-                <StatusCell value={document.provided} label="Предоставлен" />
+                <StatusCell value={document.provided} label="Предоставлен" kind="provided" />
               </Group>
             )}
             {shows('confirmed') && (
               <Group gap="xs" mt="xs" wrap="wrap">
-                <StatusCell value={document.confirmed} label="Подтверждён" />
+                <StatusCell value={document.confirmed} label="Подтверждён" kind="confirmed" />
               </Group>
             )}
           </Paper>

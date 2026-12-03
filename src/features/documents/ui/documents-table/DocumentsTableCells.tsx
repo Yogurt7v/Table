@@ -75,9 +75,13 @@ export function renderDocumentCell(
         </Text>
       );
     case 'provided':
-      return <DocumentsTableStatusCell value={document.provided} label="Предоставлен" />;
+      return (
+        <DocumentsTableStatusCell value={document.provided} label="Предоставлен" kind="provided" />
+      );
     case 'confirmed':
-      return <DocumentsTableStatusCell value={document.confirmed} label="Подтверждён" />;
+      return (
+        <DocumentsTableStatusCell value={document.confirmed} label="Подтверждён" kind="confirmed" />
+      );
     case 'files':
       return (
         <Group gap={4} justify="center" wrap="nowrap" style={{ cursor: 'pointer' }}>

@@ -1,6 +1,7 @@
 import { Box, Grid, Group, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
-import { IconCheck, IconCircleCheck } from '@tabler/icons-react';
+import { IconCheck } from '@tabler/icons-react';
 import type { IDocument } from '@/shared/types';
+import { DocumentStatusIcon } from '@/shared/components/DocumentStatusIcon';
 
 /** Круг с крестиком внутри — нарисован вручную, без внешних библиотек иконок. */
 function IconCircleCross({ size = 24 }: { size?: number }) {
@@ -82,7 +83,11 @@ export function DocumentCardModalStatus({
                 variant={document.provided ? 'filled' : 'light'}
                 color={document.provided ? 'green' : 'orange'}
               >
-                {document.provided ? <IconCircleCheck size={34} /> : <IconCircleCross size={34} />}
+                {document.provided ? (
+                  <DocumentStatusIcon kind="provided" value size={34} />
+                ) : (
+                  <IconCircleCross size={34} />
+                )}
               </ThemeIcon>
               <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
                 <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
@@ -134,7 +139,11 @@ export function DocumentCardModalStatus({
                 variant={document.confirmed ? 'filled' : 'light'}
                 color={document.confirmed ? 'green' : document.provided ? 'orange' : 'gray'}
               >
-                {document.confirmed ? <IconCircleCheck size={34} /> : <IconCircleCross size={34} />}
+                {document.confirmed ? (
+                  <DocumentStatusIcon kind="confirmed" value size={34} />
+                ) : (
+                  <IconCircleCross size={34} />
+                )}
               </ThemeIcon>
               <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
                 <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
