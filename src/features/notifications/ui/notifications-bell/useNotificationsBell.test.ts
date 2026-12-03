@@ -153,6 +153,55 @@ describe('useNotificationsBell.handleNavigate', () => {
     expect(requestHighlightWithCandidates).not.toHaveBeenCalled();
   });
 
+  it('highlights a paid invoice on the current day when payment and invoice dates match', async () => {
+    const todayStr = dayjs().format('YYYY-MM-DD');
+    getInvoice.mockResolvedValue({ id: 'inv1', date: todayStr });
+    getQueryData.mockReturnValue([]);
+    const { result } = renderHook(() => useNotificationsBell());
+
+    act(() => {
+      result.current.handleNavigate(
+        makeNotification({
+          type: 'payment_marked',
+          event: 'Счёт оплачен: ООО Ромашка',
+          paid: true,
+          created: `${todayStr}T10:00:00Z`,
+        }),
+      );
+    });
+
+    await waitFor(() => {
+      expect(requestHighlight).toHaveBeenCalledTimes(1);
+    });
+    expect(requestHighlight.mock.calls[0]![0]).toBe('inv1');
+    expect(dayjs(requestHighlight.mock.calls[0]![1]).format('YYYY-MM-DD')).toBe(todayStr);
+    expect(requestHighlightWithCandidates).not.toHaveBeenCalled();
+  });
+
+  it('tries the payment day first for a paid invoice dated earlier', async () => {
+    const todayStr = dayjs().format('YYYY-MM-DD');
+    const invoiceDay = '2026-04-01';
+    getInvoice.mockResolvedValue({ id: 'inv1', date: invoiceDay });
+    getQueryData.mockReturnValue([]);
+    const { result } = renderHook(() => useNotificationsBell());
+
+    act(() => {
+      result.current.handleNavigate(
+        makeNotification({
+          type: 'payment_marked',
+          event: 'Счёт оплачен: ООО Ромашка',
+          paid: true,
+          created: `${todayStr}T10:00:00Z`,
+        }),
+      );
+    });
+
+    await waitFor(() => {
+      expect(requestHighlightWithCandidates).toHaveBeenCalledWith('inv1', [todayStr, invoiceDay]);
+    });
+    expect(requestHighlight).not.toHaveBeenCalled();
+  });
+
   it('uses candidate dates for old notification and single candidate for same day', async () => {
     const todayStr = dayjs().format('YYYY-MM-DD');
     getInvoice.mockResolvedValue({ id: 'inv1', date: '2026-04-01' });
@@ -165,7 +214,10 @@ describe('useNotificationsBell.handleNavigate', () => {
       );
     });
     await waitFor(() => {
-      expect(requestHighlightWithCandidates).toHaveBeenCalledWith('inv1', ['2026-04-02', '2026-04-01']);
+      expect(requestHighlightWithCandidates).toHaveBeenCalledWith('inv1', [
+        '2026-04-02',
+        '2026-04-01',
+      ]);
     });
 
     requestHighlight.mockClear();
