@@ -34,9 +34,9 @@ export function InvoiceStatusFilterMenu({
       <Menu.Target>
         <Button
           size="compact-sm"
-          variant={activeCount > 0 ? 'light' : 'default'}
+          variant="light"
+          color={activeCount > 0 ? 'blue' : 'gray'}
           style={{ padding: '0 20px' }}
-          color={activeCount > 0 ? 'blue' : undefined}
           leftSection={<IconFilter size={16} />}
         >
           {activeCount > 0 ? `Фильтр (${activeCount})` : 'Фильтр'}
