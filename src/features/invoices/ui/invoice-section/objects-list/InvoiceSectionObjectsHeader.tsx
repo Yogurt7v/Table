@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { ActionIcon, Anchor, Box, Group, Text, Title, Tooltip } from '@mantine/core';
-import { IconFileExport, IconPrinter, IconSettings } from '@tabler/icons-react';
+import { ActionIcon, Anchor, Box, Group, Menu, Text, Title, Tooltip } from '@mantine/core';
+import { IconDotsVertical, IconFileExport, IconPrinter, IconSettings } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { formatAmountRub } from '@/shared/utils/format-currency';
 
@@ -78,6 +78,30 @@ export function InvoiceSectionObjectsHeader({
                 <IconFileExport size={20} />
               </ActionIcon>
             </Tooltip>
+            {/* Мобильное overflow-меню: настройка колонок и печать */}
+            <Menu position="bottom-end" withinPortal>
+              <Menu.Target>
+                <ActionIcon
+                  size="md"
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Действия со счетами"
+                >
+                  <IconDotsVertical size={20} />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item
+                  leftSection={<IconSettings size={16} />}
+                  onClick={onColumnSettingsClick}
+                >
+                  Настройка колонок
+                </Menu.Item>
+                <Menu.Item leftSection={<IconPrinter size={16} />} onClick={onPrintAll}>
+                  Печать
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
           </Group>
           {paidTodayTotal > 0 && (
             <Text size="sm" fw={700}>

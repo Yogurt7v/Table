@@ -10,6 +10,7 @@ import {
   Text,
   ActionIcon,
   Tooltip,
+  UnstyledButton,
   useMantineTheme,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
@@ -91,7 +92,15 @@ export function InvoiceObjectBlock({
         highlightedIds,
         filterResponsibleIds,
       ),
-    [invoices, paymentMarks, activeFilters, obj.id, hasSearch, highlightedIds, filterResponsibleIds],
+    [
+      invoices,
+      paymentMarks,
+      activeFilters,
+      obj.id,
+      hasSearch,
+      highlightedIds,
+      filterResponsibleIds,
+    ],
   );
   const matchCount = objInvoices.length;
 
@@ -156,6 +165,7 @@ export function InvoiceObjectBlock({
       <Group
         gap={4}
         mb={0}
+        wrap="nowrap"
         style={{
           position: 'sticky',
           top: stickyTop,
@@ -164,37 +174,46 @@ export function InvoiceObjectBlock({
           display: 'flex',
           alignItems: 'center',
           backgroundColor: 'var(--mantine-color-body)',
-          cursor: 'pointer',
-          userSelect: 'none',
           border: '1px solid var(--mantine-color-gray-3)',
           borderRadius: 'var(--mantine-radius-sm)',
           padding: 'var(--mantine-spacing-xs)',
           opacity: isSearchEmpty ? 0.55 : 1,
           transition: 'opacity 150ms ease',
         }}
-        onClick={handleHeaderClick}
       >
-        {collapsed ? <IconChevronRight size={18} /> : <IconChevronDown size={18} />}
-        <Title order={5} c={isSearchEmpty ? 'dimmed' : undefined}>
-          {obj.name}
-        </Title>
-        {hasSearch && (
-          <Badge size="sm" variant="light" color={isSearchEmpty ? 'gray' : 'blue'}>
-            {isSearchEmpty
-              ? 'Нет совпадений'
-              : pluralCount(matchCount, ['совпадение', 'совпадения', 'совпадений'])}
-          </Badge>
-        )}
+        <UnstyledButton
+          onClick={handleHeaderClick}
+          aria-expanded={!collapsed}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            flex: 1,
+            minWidth: 0,
+            cursor: 'pointer',
+            userSelect: 'none',
+          }}
+        >
+          {collapsed ? <IconChevronRight size={18} /> : <IconChevronDown size={18} />}
+          <Title order={5} c={isSearchEmpty ? 'dimmed' : undefined}>
+            {obj.name}
+          </Title>
+          {hasSearch && (
+            <Badge size="sm" variant="light" color={isSearchEmpty ? 'gray' : 'blue'}>
+              {isSearchEmpty
+                ? 'Нет совпадений'
+                : pluralCount(matchCount, ['совпадение', 'совпадения', 'совпадений'])}
+            </Badge>
+          )}
+        </UnstyledButton>
         {onPrint && !isMobile && !isSearchEmpty && (
           <Tooltip label="Печать">
             <ActionIcon
               size="sm"
               variant="subtle"
               color="gray"
-              onClick={(e) => {
-                e.stopPropagation();
-                onPrint(obj.id);
-              }}
+              aria-label={`Печать «${obj.name}»`}
+              onClick={() => onPrint(obj.id)}
             >
               <IconPrinter size={16} />
             </ActionIcon>
@@ -206,10 +225,8 @@ export function InvoiceObjectBlock({
               size="sm"
               variant="subtle"
               color="gray"
-              onClick={(e) => {
-                e.stopPropagation();
-                onExport(obj.id);
-              }}
+              aria-label={`Экспорт «${obj.name}» в Excel`}
+              onClick={() => onExport(obj.id)}
               loading={exportingExcel}
               disabled={exportingExcel}
             >
