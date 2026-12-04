@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   AppShell,
   Group,
@@ -264,7 +264,15 @@ function AppLayoutContent() {
                   currentRole === 'moderator' ||
                   currentRole === 'user') && <NotificationsBell />}
               {currentOrgId && (currentRole === 'admin' || currentRole === 'moderator') && (
-                <Anchor size="sm" onClick={() => navigate('/admin')}>
+                <Anchor
+                  size="sm"
+                  component={Link}
+                  to="/admin"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    navigate('/admin');
+                  }}
+                >
                   Панель администратора
                 </Anchor>
               )}

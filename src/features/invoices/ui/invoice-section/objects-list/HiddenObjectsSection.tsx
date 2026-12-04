@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { Group, Paper, Stack, Title } from '@mantine/core';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import type { IAccountingObject } from '@/shared/types';
@@ -21,6 +21,15 @@ export function HiddenObjectsSection({
 
   if (hiddenObjects.length === 0) return null;
 
+  const handleToggleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (event.key === ' ') {
+        event.preventDefault();
+      }
+      onToggle();
+    }
+  };
+
   return (
     <Paper
       withBorder
@@ -33,6 +42,8 @@ export function HiddenObjectsSection({
       <Group
         gap={4}
         onClick={onToggle}
+        onKeyDown={handleToggleKeyDown}
+        tabIndex={0}
         style={{
           cursor: 'pointer',
           userSelect: 'none',

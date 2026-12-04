@@ -83,6 +83,7 @@ export function LoginPage() {
           <TextInput
             label="Логин"
             placeholder="Ваш логин"
+            autoComplete="username"
             value={loginValue}
             onChange={(e) => setLoginValue(e.currentTarget.value)}
             required
@@ -91,6 +92,7 @@ export function LoginPage() {
           <PasswordInput
             label="Пароль"
             placeholder="Ваш пароль"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.currentTarget.value)}
             required

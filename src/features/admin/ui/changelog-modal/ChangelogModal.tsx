@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   Accordion,
   Alert,
-  Badge,
   Center,
   Group,
-  List,
   Loader,
   Modal,
   Stack,
@@ -31,23 +29,25 @@ export function ChangelogModal({ opened, onClose }: ChangelogModalProps) {
 
     // Флаг не даёт записать результат запроса в уже закрытое окно.
     let active = true;
-    setLoading(true);
+    void (async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setLoading(true);
+      setError(null);
 
-    loadChangelog()
-      .then((data) => {
+      try {
+        const data = await loadChangelog();
         if (active) {
           setReleases(data);
-          setError(null);
         }
-      })
-      .catch((reason: unknown) => {
+      } catch (reason: unknown) {
         if (active) {
           setError(reason instanceof Error ? reason.message : 'Не удалось загрузить изменения');
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    })();
 
     return () => {
       active = false;
