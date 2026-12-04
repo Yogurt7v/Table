@@ -10,13 +10,14 @@ import {
   Title,
   Tooltip,
 } from '@mantine/core';
-import { IconDatabaseOff, IconSettings } from '@tabler/icons-react';
+import { IconDatabaseOff, IconPrinter, IconSettings } from '@tabler/icons-react';
 
 import { BreadcrumbsNav } from '@/shared/components/BreadcrumbsNav';
 import { DocumentColumnSettingsModal } from '@/features/documents/ui/document-column-settings-modal/DocumentColumnSettingsModal';
 import { DocumentCardModal } from '@/features/documents/ui/document-card-modal/DocumentCardModal';
 import { DocumentsTable } from '@/features/documents/ui/documents-table/DocumentsTable';
 import { ManualDocumentModal } from '@/features/documents/ui/manual-document-modal/ManualDocumentModal';
+import { PrintableDocuments } from '@/features/documents/ui/printable-documents/PrintableDocuments';
 import {
   saveDocumentColumnSizing,
   saveDocumentColumns,
@@ -72,6 +73,31 @@ export function DocsPage() {
     );
   }
 
+  if (page.isPrinting) {
+    const printObjects =
+      page.printingTarget === 'all'
+        ? page.objects
+        : page.objects.filter((object) => object.id === page.printingTarget);
+    const printDocuments =
+      page.printingTarget === 'all'
+        ? page.visibleDocuments
+        : page.visibleDocuments.filter(
+            (document) => document.accounting_object_id === page.printingTarget,
+          );
+
+    return (
+      <PrintableDocuments
+        documents={printDocuments}
+        objects={printObjects}
+        orgName={page.currentOrg?.name ?? ''}
+        printDate={page.printDate}
+        visibleColumns={page.columns}
+        filesByDocument={page.filesByDocument}
+        commentsByDocument={page.commentsByDocument}
+      />
+    );
+  }
+
   return (
     <Container size="fluid" py={{ base: 'xs', sm: 'md' }}>
       <Stack gap="md">
@@ -88,6 +114,17 @@ export function DocsPage() {
                 onClick={() => page.setColumnsOpened(true)}
               >
                 <IconSettings size={20} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label="Печать">
+              <ActionIcon
+                size="sm"
+                color="grey"
+                variant="subtle"
+                aria-label="Печать"
+                onClick={() => page.handlePrint()}
+              >
+                <IconPrinter size={20} />
               </ActionIcon>
             </Tooltip>
             {page.unconfirmedCount > 0 && (
@@ -155,6 +192,7 @@ export function DocsPage() {
             }
             onWidthCommit={() => saveDocumentColumnSizing(page.currentOrgId, page.sizing)}
             onOpenDocument={page.handleOpenDocument}
+            onPrint={page.handlePrint}
             highlightDocumentId={page.highlightDocumentId}
           />
         )}

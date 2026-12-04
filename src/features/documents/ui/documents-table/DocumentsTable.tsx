@@ -23,6 +23,7 @@ interface DocumentsTableProps {
   onWidthChange: (columnId: DocumentColumnId, width: number) => void;
   onWidthCommit: () => void;
   onOpenDocument: (document: IDocument, tab?: 'document' | 'files' | 'comments') => void;
+  onPrint?: (objectId: string) => void;
   highlightDocumentId?: string | null;
 }
 
@@ -45,6 +46,7 @@ export function DocumentsTable({
   onWidthChange,
   onWidthCommit,
   onOpenDocument,
+  onPrint,
   highlightDocumentId,
 }: DocumentsTableProps) {
   const columns = visibleColumns.flatMap((id) =>
@@ -63,6 +65,7 @@ export function DocumentsTable({
     onWidthChange,
     onWidthCommit,
     onOpenDocument,
+    onPrint,
   };
 
   return (

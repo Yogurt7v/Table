@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { pb } from '@/api/client';
 import type { DocumentColumnId, IDocument, IInvoice } from '@/shared/types';
 import { useAuth } from '@/shared/context/AuthContext';
@@ -42,7 +43,7 @@ import { useDocsPageLocationFocus } from './useDocsPageLocationFocus';
 
 /** Хук-контроллер страницы документов: данные, фильтры, состояние таблицы и модалок. */
 export function useDocsPage() {
-  const { currentOrgId, organizationsLoading } = useOrg();
+  const { currentOrgId, currentOrg, organizationsLoading } = useOrg();
   const { user } = useAuth();
   const role = useCurrentUserRole(currentOrgId);
   const documentPermissions = useDocumentPermissions(currentOrgId);
@@ -137,6 +138,8 @@ export function useDocsPage() {
   const [filterOpened, setFilterOpened] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
+  const [printingTarget, setPrintingTarget] = useState<null | 'all' | string>(null);
+  const [printDate, setPrintDate] = useState(() => dayjs().format('YYYY-MM-DD'));
 
   const { highlightDocumentId, highlightRequestId, requestHighlight, resetHighlight } =
     useDocsPageHighlight();
@@ -306,9 +309,28 @@ export function useDocsPage() {
 
   const canCreate = role === 'admin' || role === 'moderator' || role === 'user';
   const isLoading = documentsQuery.isLoading || allObjectsQuery.isLoading;
+  const isPrinting = printingTarget !== null;
+
+  const handlePrint = (objectId?: string) => {
+    setPrintDate(dayjs().format('YYYY-MM-DD'));
+    setPrintingTarget(objectId ?? 'all');
+  };
+
+  useEffect(() => {
+    if (!printingTarget) return;
+    const timer = setTimeout(() => window.print(), 100);
+    return () => clearTimeout(timer);
+  }, [printingTarget]);
+
+  useEffect(() => {
+    const onAfterPrint = () => setPrintingTarget(null);
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => window.removeEventListener('afterprint', onAfterPrint);
+  }, []);
 
   return {
     currentOrgId,
+    currentOrg,
     organizationsLoading,
     user,
     role,
@@ -369,6 +391,10 @@ export function useDocsPage() {
     handleOpenDocument,
     toggleCollapse,
     toggleCollapseAll,
+    handlePrint,
+    isPrinting,
+    printingTarget,
+    printDate,
     canCreate,
     isLoading,
   };

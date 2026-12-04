@@ -32,4 +32,5 @@ export interface DocumentsTableHandlers {
   onWidthChange: (columnId: DocumentColumnId, width: number) => void;
   onWidthCommit: () => void;
   onOpenDocument: (document: IDocument, tab?: 'document' | 'files' | 'comments') => void;
+  onPrint?: (objectId: string) => void;
 }

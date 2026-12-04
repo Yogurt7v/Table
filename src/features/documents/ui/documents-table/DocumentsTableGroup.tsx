@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Box,
   Group,
   Pagination,
@@ -8,10 +9,11 @@ import {
   Table,
   Text,
   Title,
+  Tooltip,
   useMantineTheme,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
+import { IconChevronDown, IconChevronRight, IconPrinter } from '@tabler/icons-react';
 import {
   getDocumentColumnWidth,
   type DocumentColumnDefinition,
@@ -58,23 +60,40 @@ export function DocumentsTableGroup({
 
   return (
     <Paper withBorder p="sm" style={{ borderLeft: '3px solid var(--org-color, #228be6)' }}>
-      {/* Заголовок группы: имя объекта и число неподтверждённых документов, клик сворачивает группу */}
-      <Group
-        justify="space-between"
-        mb="xs"
-        wrap="nowrap"
-        onClick={() => handlers.onToggleCollapse(group.objectId)}
-        style={{ cursor: 'pointer' }}
-      >
-        <Group gap="xs" wrap="nowrap">
+      {/* Заголовок группы: имя объекта, действия и число неподтверждённых документов */}
+      <Group justify="space-between" mb="xs" wrap="nowrap">
+        <Group
+          gap="xs"
+          wrap="nowrap"
+          onClick={() => handlers.onToggleCollapse(group.objectId)}
+          style={{ cursor: 'pointer', flex: 1, minWidth: 0 }}
+        >
           {collapsed ? <IconChevronRight size={16} /> : <IconChevronDown size={16} />}
           <Title order={5}>{group.objectName}</Title>
         </Group>
-        {group.unconfirmed > 0 && (
-          <Text size="sm" c="dimmed">
-            {group.unconfirmed}
-          </Text>
-        )}
+        <Group gap="xs" wrap="nowrap">
+          {handlers.onPrint && !isMobile && (
+            <Tooltip label="Печать">
+              <ActionIcon
+                size="sm"
+                variant="subtle"
+                color="gray"
+                aria-label={`Печать «${group.objectName}»`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handlers.onPrint?.(group.objectId);
+                }}
+              >
+                <IconPrinter size={16} />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          {group.unconfirmed > 0 && (
+            <Text size="sm" c="dimmed">
+              {group.unconfirmed}
+            </Text>
+          )}
+        </Group>
       </Group>
 
       {!collapsed && (
