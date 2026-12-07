@@ -51,7 +51,8 @@ function AppLayoutContent() {
   const isHomePage = pathname === '/';
   const isMailPage = pathname === '/mail';
   const isDocsName = pathname === '/docs';
-  const showScrollUp = isHomePage && scrolled;
+  // Режим «Наверх» нужен страницам с длинными списками; в админке кнопка остаётся переходом на главную.
+  const showScrollUp = scrolled && (isHomePage || isMailPage || isDocsName);
 
   useEffect(() => {
     if (currentOrg?.color) {
@@ -65,7 +66,7 @@ function AppLayoutContent() {
   };
 
   const handleHomeClick = () => {
-    if (isHomePage) {
+    if (showScrollUp || isHomePage) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     } else {
       navigate('/');

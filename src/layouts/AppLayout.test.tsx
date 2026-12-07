@@ -117,6 +117,7 @@ function renderLayout(initialPath = '/') {
         <Route element={<AppLayout />}>
           <Route path="/" element={<div>Контент главной</div>} />
           <Route path="/mail" element={<div>Контент почты</div>} />
+          <Route path="/docs" element={<div>Контент документов</div>} />
           <Route path="/admin" element={<div>Контент админки</div>} />
         </Route>
       </Routes>
@@ -253,14 +254,37 @@ describe('AppLayout', () => {
       expect(screen.getAllByRole('button', { name: 'На главную' })).toHaveLength(2);
     });
 
-    it('на /mail подпись не меняется даже после глубокой прокрутки', () => {
-      renderLayout('/mail');
+    it.each(['/mail', '/docs'])('на %s после 200px кнопка превращается в «Наверх»', (path) => {
+      renderLayout(path);
+
+      scrollTo(900);
+
+      expect(screen.getAllByRole('button', { name: 'Наверх' })).toHaveLength(2);
+      expect(screen.queryByRole('button', { name: 'На главную' })).not.toBeInTheDocument();
+    });
+
+    it('на /admin подпись не меняется даже после глубокой прокрутки', () => {
+      renderLayout('/admin');
 
       scrollTo(900);
 
       expect(screen.getAllByRole('button', { name: 'На главную' })).toHaveLength(2);
       expect(screen.queryByRole('button', { name: 'Наверх' })).not.toBeInTheDocument();
     });
+
+    it.each(['/mail', '/docs'])(
+      'клик по «Наверх» на %s прокручивает вверх, а не меняет маршрут',
+      async (path) => {
+        const user = userEvent.setup();
+        renderLayout(path);
+
+        scrollTo(400);
+        await user.click(screen.getAllByRole('button', { name: 'Наверх' })[0]!);
+
+        expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+        expect(mockNavigate).not.toHaveBeenCalled();
+      },
+    );
 
     it('клик по «Наверх» на главной прокручивает вверх, а не меняет маршрут', async () => {
       const user = userEvent.setup();
