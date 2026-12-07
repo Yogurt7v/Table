@@ -16,8 +16,8 @@ interface SearchResultsViewProps {
 
 /**
  * Результаты поиска по всем счетам организации: таблица с датой добавления,
- * контрагентом, суммой, статусом, датой оплаты (если доступна) и назначением.
- * Клик по строке открывает счёт в реестре.
+ * контрагентом, назначением, номером счёта, суммой, статусом и датой оплаты
+ * (если доступна). Клик по строке открывает счёт в реестре.
  */
 export function SearchResultsView({
   searchText,
@@ -44,10 +44,11 @@ export function SearchResultsView({
             <Table.Tr>
               <Table.Th>Дата добавления</Table.Th>
               <Table.Th>Контрагент</Table.Th>
+              <Table.Th>Назначение</Table.Th>
+              <Table.Th>Счет</Table.Th>
               <Table.Th ta="right">Сумма</Table.Th>
               <Table.Th>Статус</Table.Th>
               {canViewPaidDate && <Table.Th>Дата оплаты</Table.Th>}
-              <Table.Th>Назначение</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -73,6 +74,20 @@ export function SearchResultsView({
                   {dayjs(inv.date).format('DD.MM.YYYY')}
                 </Table.Td>
                 <Table.Td>{inv.counterparty}</Table.Td>
+                <Table.Td>
+                  <div
+                    title={inv.purpose}
+                    style={{
+                      maxWidth: 280,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {inv.purpose}
+                  </div>
+                </Table.Td>
+                <Table.Td>{inv.invoice_no || '—'}</Table.Td>
                 <Table.Td ta="right">{formatAmountRub(getEffectiveAmount(inv))}</Table.Td>
                 <Table.Td>
                   {inv.paid ? (
@@ -96,19 +111,6 @@ export function SearchResultsView({
                     )}
                   </Table.Td>
                 )}
-                <Table.Td>
-                  <div
-                    title={inv.purpose}
-                    style={{
-                      maxWidth: 280,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {inv.purpose}
-                  </div>
-                </Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>

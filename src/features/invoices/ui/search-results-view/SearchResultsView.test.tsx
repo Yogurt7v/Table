@@ -53,10 +53,11 @@ describe('SearchResultsView', () => {
     expect(headers).toEqual([
       'Дата добавления',
       'Контрагент',
+      'Назначение',
+      'Счет',
       'Сумма',
       'Статус',
       'Дата оплаты',
-      'Назначение',
     ]);
   });
 
@@ -73,6 +74,19 @@ describe('SearchResultsView', () => {
     const dash = screen.getByText('—');
     expect(dash).toBeInTheDocument();
     expect(dash).not.toHaveStyle({ fontWeight: '700' });
+  });
+
+  it('показывает номер счёта', () => {
+    renderView();
+
+    expect(screen.getByText('СФ-001')).toBeInTheDocument();
+  });
+
+  it('показывает прочерк, когда номер счёта пустой', () => {
+    renderView({ searchResults: [{ ...invoice, invoice_no: '', paid_date: '2026-06-02' }] });
+
+    const dashes = screen.getAllByText('—');
+    expect(dashes).toHaveLength(1);
   });
 
   it('скрывает колонку «Дата оплаты», когда canViewPaidDate = false', () => {
