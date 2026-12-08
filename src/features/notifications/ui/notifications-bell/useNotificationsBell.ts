@@ -68,9 +68,7 @@ export function useNotificationsBell() {
             navigate('/admin?tab=documents-archive');
             return;
           }
-          navigate(
-            `/admin?tab=documents-archive&highlight=${encodeURIComponent(n.document_id)}`,
-          );
+          navigate(`/admin?tab=documents-archive&highlight=${encodeURIComponent(n.document_id)}`);
           return;
         }
 
