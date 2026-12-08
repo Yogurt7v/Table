@@ -36,9 +36,7 @@ test.describe('Документы: фильтр по периодам дат', (
     const paymentInput = page.getByRole('button', { name: 'Период оплаты' });
     await paymentInput.click();
     const today = dayjs().format('D MMMM YYYY');
-    const todayCell = page
-      .getByRole('dialog')
-      .getByRole('button', { name: today, exact: true });
+    const todayCell = page.getByRole('dialog').getByRole('button', { name: today, exact: true });
     await todayCell.click();
     await page.waitForTimeout(300);
 

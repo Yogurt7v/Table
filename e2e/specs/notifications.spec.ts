@@ -103,7 +103,9 @@ test.describe('Уведомления', () => {
 
     const expectedLabel = invoiceDate.format('D MMMM YYYY, dddd');
     await expect(datePicker).toContainText(expectedLabel, { timeout: 20000 });
-    await expect(page.locator('tr').filter({ hasText: marker }).first()).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('tr').filter({ hasText: marker }).first()).toBeVisible({
+      timeout: 20000,
+    });
 
     await expect
       .poll(async () =>
@@ -188,7 +190,9 @@ test.describe('Уведомления', () => {
     await expect(drawer).toBeHidden();
 
     await expect(orgSelect).toHaveValue(otherOrg.name, { timeout: 20000 });
-    await expect(page.locator('tr').filter({ hasText: marker }).first()).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('tr').filter({ hasText: marker }).first()).toBeVisible({
+      timeout: 20000,
+    });
 
     await expect
       .poll(async () =>
