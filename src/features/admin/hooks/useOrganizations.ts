@@ -4,6 +4,7 @@ import {
   getOrganizations,
   createOrganization,
   updateOrganization,
+  updateOrganizationVisibility,
   deleteOrganization,
 } from '@/api/collections';
 
@@ -33,6 +34,20 @@ export function useUpdateOrganization() {
     onSettled: () => qc.invalidateQueries({ queryKey: ['organizations'] }),
     onError: () =>
       notifications.show({ color: 'red', message: 'Не удалось сохранить организацию' }),
+  });
+}
+
+export function useUpdateOrganizationVisibility() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, hidden }: { id: string; hidden: boolean }) =>
+      updateOrganizationVisibility(id, hidden),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['organizations'] });
+      qc.invalidateQueries({ queryKey: ['organization_users'] });
+    },
+    onError: () =>
+      notifications.show({ color: 'red', message: 'Не удалось изменить видимость организации' }),
   });
 }
 
