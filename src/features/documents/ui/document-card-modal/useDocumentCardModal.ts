@@ -123,7 +123,13 @@ export function useDocumentCardModal({
     if (!document || !form) return;
     const objectChanged = form.accounting_object_id !== document.accounting_object_id;
     const data: Partial<IDocument> = {};
-    const changes: Array<{ field: string; from: unknown; to: unknown; from_label?: string; to_label?: string }> = [];
+    const changes: Array<{
+      field: string;
+      from: unknown;
+      to: unknown;
+      from_label?: string;
+      to_label?: string;
+    }> = [];
 
     if (canEdit) {
       if (form.counterparty !== document.counterparty) {
@@ -176,10 +182,13 @@ export function useDocumentCardModal({
         });
       }
       if (Object.keys(data).length > 0) {
-        const type = changes.length === 1 && changes[0]?.field === 'responsible_id'
-          ? 'responsible_changed'
-          : 'document_updated';
-        const current = objectChanged ? { ...document, accounting_object_id: form.accounting_object_id } : document;
+        const type =
+          changes.length === 1 && changes[0]?.field === 'responsible_id'
+            ? 'responsible_changed'
+            : 'document_updated';
+        const current = objectChanged
+          ? { ...document, accounting_object_id: form.accounting_object_id }
+          : document;
         await updateDocument.mutateAsync({
           document: current,
           data,

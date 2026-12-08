@@ -1,7 +1,13 @@
 import { Fragment, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import dayjs from 'dayjs';
-import type { DocumentColumnId, IAccountingObject, IDocument, IDocumentComment, IDocumentFile } from '@/shared/types';
+import type {
+  DocumentColumnId,
+  IAccountingObject,
+  IDocument,
+  IDocumentComment,
+  IDocumentFile,
+} from '@/shared/types';
 import { DOCUMENT_COLUMNS } from '@/features/documents/model/document-columns';
 import { formatAmountRub } from '@/shared/utils/format-currency';
 

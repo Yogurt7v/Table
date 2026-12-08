@@ -226,7 +226,12 @@ export function DeletedDocumentsSection({
               {pageDocuments.map((document) => {
                 const objectName = objectNames.get(document.accounting_object_id) ?? '—';
                 return (
-                  <Table.Tr key={document.id} data-highlight-id={document.id === highlightDocumentId ? document.id : undefined}>
+                  <Table.Tr
+                    key={document.id}
+                    data-highlight-id={
+                      document.id === highlightDocumentId ? document.id : undefined
+                    }
+                  >
                     <Table.Td>{document.seq}</Table.Td>
                     <Table.Td>
                       {document.payment_date

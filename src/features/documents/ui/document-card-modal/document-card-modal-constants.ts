@@ -43,7 +43,14 @@ export const DOCUMENT_FIELD_LABELS: Record<string, string> = {
 };
 
 /** Служебные поля: в деталях истории они только засоряют вывод. */
-export const HIDDEN_FIELDS = new Set(['source_invoice_id', 'automatic', 'is_deleted', 'file_id', 'v', 'source']);
+export const HIDDEN_FIELDS = new Set([
+  'source_invoice_id',
+  'automatic',
+  'is_deleted',
+  'file_id',
+  'v',
+  'source',
+]);
 
 export const HISTORY_TRIGGER_LABELS: Record<string, string> = {
   invoice_paid: 'счёт оплачен',
