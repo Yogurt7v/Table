@@ -54,7 +54,9 @@ function parseStoredInvoiceFilters(raw: unknown): {
       )
     : [];
   const responsibleIds = Array.isArray(obj?.responsibleIds)
-    ? obj.responsibleIds.filter((item): item is string => typeof item === 'string' && item.length > 0)
+    ? obj.responsibleIds.filter(
+        (item): item is string => typeof item === 'string' && item.length > 0,
+      )
     : [];
 
   return { activeFilters, responsibleIds };
@@ -115,14 +117,19 @@ export function useInvoiceSection({ orgId, date, searchAll, bankTotal }: UseInvo
     () => parseStoredInvoiceFilters(readLocalStorage<unknown>(INVOICE_FILTERS_STORAGE_KEY)),
     [],
   );
-  const [activeFilters, setActiveFilters] = useState<InvoiceFilterType[]>(storedFilters.activeFilters);
+  const [activeFilters, setActiveFilters] = useState<InvoiceFilterType[]>(
+    storedFilters.activeFilters,
+  );
   const [filterResponsibleIds, setFilterResponsibleIds] = useState<string[]>(
     storedFilters.responsibleIds,
   );
   const [exportingExcel, setExportingExcel] = useState(false);
 
   useEffect(() => {
-    writeLocalStorage(INVOICE_FILTERS_STORAGE_KEY, { activeFilters, responsibleIds: filterResponsibleIds });
+    writeLocalStorage(INVOICE_FILTERS_STORAGE_KEY, {
+      activeFilters,
+      responsibleIds: filterResponsibleIds,
+    });
   }, [activeFilters, filterResponsibleIds]);
 
   const isPrinting = printingTarget !== null;

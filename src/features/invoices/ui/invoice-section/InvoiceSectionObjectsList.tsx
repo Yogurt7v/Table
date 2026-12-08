@@ -67,7 +67,15 @@ export function InvoiceSectionObjectsList({
             filterResponsibleIds,
           ).length > 0,
       ),
-    [hasSearch, hiddenObjects, invoices, paymentMarks, activeFilters, highlightedIds, filterResponsibleIds],
+    [
+      hasSearch,
+      hiddenObjects,
+      invoices,
+      paymentMarks,
+      activeFilters,
+      highlightedIds,
+      filterResponsibleIds,
+    ],
   );
 
   const {

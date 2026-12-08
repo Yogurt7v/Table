@@ -4,7 +4,8 @@ import { findVisibleHighlightEl, flashHighlightRow } from './invoice-section-hig
 function attachEl(id: string, visible: boolean, tag = 'div'): HTMLElement {
   const el = document.createElement(tag);
   el.setAttribute('data-highlight-id', id);
-  el.getClientRects = () => (visible ? ([{}] as unknown as DOMRectList) : ([] as unknown as DOMRectList));
+  el.getClientRects = () =>
+    visible ? ([{}] as unknown as DOMRectList) : ([] as unknown as DOMRectList);
   document.body.appendChild(el);
   return el;
 }

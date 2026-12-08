@@ -17,8 +17,6 @@ export function HiddenObjectsSection({
   onToggle,
   renderObjectBlock,
 }: HiddenObjectsSectionProps) {
-
-
   if (hiddenObjects.length === 0) return null;
 
   const handleToggleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

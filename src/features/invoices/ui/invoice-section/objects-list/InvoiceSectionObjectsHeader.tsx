@@ -91,10 +91,7 @@ export function InvoiceSectionObjectsHeader({
                 </ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconSettings size={16} />}
-                  onClick={onColumnSettingsClick}
-                >
+                <Menu.Item leftSection={<IconSettings size={16} />} onClick={onColumnSettingsClick}>
                   Настройка колонок
                 </Menu.Item>
                 <Menu.Item leftSection={<IconPrinter size={16} />} onClick={onPrintAll}>
