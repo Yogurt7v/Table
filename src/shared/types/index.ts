@@ -71,4 +71,7 @@ export type {
 } from '@/features/mail/model/types';
 
 /** Почтовая корреспонденция: константы способов доставки. */
-export { MAIL_DELIVERY_METHOD_EMOJI, MAIL_DELIVERY_METHOD_NAMES } from '@/features/mail/model/types';
+export {
+  MAIL_DELIVERY_METHOD_EMOJI,
+  MAIL_DELIVERY_METHOD_NAMES,
+} from '@/features/mail/model/types';

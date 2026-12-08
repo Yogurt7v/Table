@@ -5,7 +5,7 @@ function attachEl(id: string, visible: boolean, tag = 'div'): HTMLElement {
   const el = document.createElement(tag);
   el.setAttribute('data-highlight-id', id);
   el.getClientRects = () =>
-    (visible ? ([{}] as unknown as DOMRectList) : ([] as unknown as DOMRectList));
+    visible ? ([{}] as unknown as DOMRectList) : ([] as unknown as DOMRectList);
   document.body.appendChild(el);
   return el;
 }
