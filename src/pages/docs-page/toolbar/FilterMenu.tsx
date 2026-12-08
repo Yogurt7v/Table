@@ -1,11 +1,6 @@
 import type { DocumentStatusFilter } from '@/features/documents/hooks/use-docs-page/docs-page-types';
 import { ActionIcon, Autocomplete, Box, Button, Menu, MultiSelect } from '@mantine/core';
-import {
-  IconCheck,
-  IconFilter,
-  IconSearch,
-  IconX,
-} from '@tabler/icons-react';
+import { IconCheck, IconFilter, IconSearch, IconX } from '@tabler/icons-react';
 
 interface FilterMenuProps {
   filterRef: React.RefObject<HTMLDivElement | null>;
