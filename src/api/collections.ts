@@ -7,6 +7,7 @@ export {
   getOrganizations,
   createOrganization,
   updateOrganization,
+  updateOrganizationVisibility,
   deleteOrganization,
 } from './collections/organizations.ts';
 

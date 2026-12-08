@@ -4,6 +4,8 @@ export interface IOrganization {
   id: string;
   name: string;
   color: string;
+  /** true — организация скрыта из всех списков; админ видит её только после секретной комбинации */
+  hidden?: boolean;
 }
 
 export interface IAccountingObject {

@@ -18,6 +18,11 @@ export function updateOrganization(id: string, name: string, color: string) {
   return pb.collection('organizations').update<IOrganization>(id, { name, color });
 }
 
+/** Изменяет флаг скрытия организации. */
+export function updateOrganizationVisibility(id: string, hidden: boolean) {
+  return pb.collection('organizations').update<IOrganization>(id, { hidden });
+}
+
 /** Удаляет организацию по идентификатору. */
 export function deleteOrganization(id: string) {
   return pb.collection('organizations').delete(id);

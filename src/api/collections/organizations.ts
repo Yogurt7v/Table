@@ -7,5 +7,6 @@ export {
   getOrganizations,
   createOrganization,
   updateOrganization,
+  updateOrganizationVisibility,
   deleteOrganization,
 } from '@/features/admin/api/organizations';
