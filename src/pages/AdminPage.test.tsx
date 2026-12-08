@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLocation } from 'react-router-dom';
 import { renderWithProviders } from '@/mocks/test-utils';
@@ -97,6 +97,7 @@ vi.mock('@/api/client', () => ({
 
 const mockUseOrg = vi.hoisted(() => vi.fn());
 const mockUseAuth = vi.hoisted(() => vi.fn());
+const mockRevealHiddenOrgs = vi.hoisted(() => vi.fn());
 
 vi.mock('@/shared/context/OrgContext', () => ({ useOrg: mockUseOrg }));
 vi.mock('@/shared/context/AuthContext', () => ({ useAuth: mockUseAuth }));
@@ -205,12 +206,15 @@ beforeEach(() => {
     organization_users: [adminWithMailArchive, plainUser],
   };
 
+  mockRevealHiddenOrgs.mockClear();
   mockUseOrg.mockReturnValue({
     currentOrgId: org1.id,
     setCurrentOrgId: vi.fn(),
     currentOrg: org1,
     organizations: ORGANIZATIONS,
     organizationsLoading: false,
+    hiddenOrgsRevealed: false,
+    revealHiddenOrgs: mockRevealHiddenOrgs,
   });
   mockUseAuth.mockReturnValue({
     user: adminUser,
@@ -365,6 +369,8 @@ describe('AdminPage', () => {
         currentOrg: undefined,
         organizations: ORGANIZATIONS,
         organizationsLoading: false,
+        hiddenOrgsRevealed: false,
+        revealHiddenOrgs: mockRevealHiddenOrgs,
       });
 
       renderPage();
@@ -847,6 +853,104 @@ describe('AdminPage', () => {
 
       await screen.findByRole('heading', { name: 'Администрирование', level: 3 });
       expect(screen.getByRole('button', { name: 'Что нового' })).toBeInTheDocument();
+    });
+  });
+
+  describe('Скрытый переключатель видимости организации', () => {
+    function pressSecret() {
+      fireEvent.keyDown(window, {
+        code: 'Digit1',
+        key: '!',
+        ctrlKey: true,
+        shiftKey: true,
+      });
+    }
+
+    it('админ после пяти нажатий запрашивает показ скрытых организаций', async () => {
+      renderPage();
+
+      await screen.findByRole('heading', { name: 'Администрирование', level: 3 });
+      pressSecret();
+      pressSecret();
+      pressSecret();
+      pressSecret();
+      pressSecret();
+
+      expect(mockRevealHiddenOrgs).toHaveBeenCalledOnce();
+    });
+
+    it('админ видит глазок, когда скрытые организации раскрыты', async () => {
+      mockUseOrg.mockReturnValue({
+        currentOrgId: org1.id,
+        setCurrentOrgId: vi.fn(),
+        currentOrg: org1,
+        organizations: ORGANIZATIONS,
+        organizationsLoading: false,
+        hiddenOrgsRevealed: true,
+        revealHiddenOrgs: mockRevealHiddenOrgs,
+      });
+
+      renderPage();
+
+      await screen.findByRole('heading', { name: 'Администрирование', level: 3 });
+      expect(
+        screen.getByRole('button', { name: `Скрыть организацию «${org1.name}»` }),
+      ).toBeInTheDocument();
+    });
+
+    it('глазок записывает флаг hidden в коллекцию organizations', async () => {
+      const actor = userEvent.setup();
+      mockUseOrg.mockReturnValue({
+        currentOrgId: org1.id,
+        setCurrentOrgId: vi.fn(),
+        currentOrg: org1,
+        organizations: ORGANIZATIONS,
+        organizationsLoading: false,
+        hiddenOrgsRevealed: true,
+        revealHiddenOrgs: mockRevealHiddenOrgs,
+      });
+
+      renderPage();
+
+      await screen.findByRole('heading', { name: 'Администрирование', level: 3 });
+      await actor.click(screen.getByRole('button', { name: `Скрыть организацию «${org1.name}»` }));
+
+      await waitFor(() =>
+        expect(pbState.calls).toContainEqual({
+          collection: 'organizations',
+          method: 'update',
+          args: [org1.id, { hidden: true }],
+        }),
+      );
+    });
+
+    it('модератор не видит глазок даже после комбинации', async () => {
+      pbState.data.organization_users = [
+        member({ id: 'ou1', user_id: adminUser.id, role: 'moderator' }),
+      ];
+      mockUseOrg.mockReturnValue({
+        currentOrgId: org1.id,
+        setCurrentOrgId: vi.fn(),
+        currentOrg: org1,
+        organizations: ORGANIZATIONS,
+        organizationsLoading: false,
+        hiddenOrgsRevealed: true,
+        revealHiddenOrgs: mockRevealHiddenOrgs,
+      });
+
+      renderPage();
+
+      await screen.findByRole('heading', { name: 'Администрирование', level: 3 });
+      pressSecret();
+      pressSecret();
+      pressSecret();
+      pressSecret();
+      pressSecret();
+
+      expect(mockRevealHiddenOrgs).not.toHaveBeenCalled();
+      expect(
+        screen.queryByRole('button', { name: `Скрыть организацию «${org1.name}»` }),
+      ).not.toBeInTheDocument();
     });
   });
 });

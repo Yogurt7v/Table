@@ -4,6 +4,7 @@ import { IconHistory } from '@tabler/icons-react';
 import { BreadcrumbsNav } from '@/shared/components/BreadcrumbsNav';
 import { useOrg } from '@/shared/context/OrgContext';
 import { useUsers, useDeleteUser } from '@/features/admin/hooks/useUsers';
+import { useUpdateOrganizationVisibility } from '@/features/admin/hooks/useOrganizations';
 import { useOrganizationUsers } from '@/features/admin/hooks/useOrganizationUsers';
 import { useCurrentOrgUser } from '@/shared/hooks/useCurrentOrgUser';
 import { useCurrentUserRole } from '@/shared/hooks/useCurrentUserRole';
@@ -35,10 +36,11 @@ import { ORG_COLOR_NAME } from '@/shared/utils/org-colors';
  * пустой `listRule`, и скрыть вкладку — единственная клиентская проверка.
  */
 export function AdminPage() {
-  const { organizations, currentOrgId } = useOrg();
+  const { organizations, currentOrgId, hiddenOrgsRevealed, revealHiddenOrgs } = useOrg();
   const { data: users } = useUsers();
   const { data: orgUsers } = useOrganizationUsers();
   const deleteUser = useDeleteUser();
+  const toggleOrgVisibility = useUpdateOrganizationVisibility();
   const { user: currentUser } = useAuth();
   const currentRole = useCurrentUserRole(currentOrgId);
   const mailPermissions = useMailPermissions(currentOrgId);
@@ -65,7 +67,8 @@ export function AdminPage() {
   const canViewChangelog = currentRole === 'admin' || currentRole === 'moderator';
   const canDeleteUsers = currentRole === 'admin';
   const canManageMailPermissions = currentRole === 'admin' || currentRole === 'moderator';
-  const canDelete = currentRole === 'admin';
+  const isAdmin = currentRole === 'admin';
+  const canDelete = isAdmin;
   const editOrgRole = useCurrentOrgUser(orgs.editOrgId)?.role;
   const canEditAccountingObjects = editOrgRole === 'admin' || editOrgRole === 'moderator';
 
@@ -125,6 +128,19 @@ export function AdminPage() {
             objectsByOrg={data.objectsByOrg}
             colorName={ORG_COLOR_NAME}
             canDelete={canDelete}
+            isAdmin={isAdmin}
+            hiddenOrgsRevealed={hiddenOrgsRevealed}
+            onRevealHiddenOrgs={revealHiddenOrgs}
+            onToggleVisibility={(orgId, hidden) =>
+              toggleOrgVisibility.mutate(
+                { id: orgId, hidden },
+                {
+                  onSuccess: () => {
+                    window.location.reload();
+                  },
+                },
+              )
+            }
             onAdd={() => orgs.setShowOrgForm(true)}
             onEdit={orgs.openEditOrg}
             onDelete={(org) => orgs.setDeleteOrgTarget({ id: org.id, name: org.name })}
