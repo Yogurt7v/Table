@@ -257,84 +257,84 @@ onRecordAfterCreateSuccess((e) => {
       var copy = copies[i];
       var copyOrg = copy.get('organization_id');
 
-    function fileDedupKey(name, size) {
-      return String(name || '') + '::' + String(size == null ? '' : size);
-    }
-    function getFileSize(fileCollectionId, recordId, fname) {
-      var sfs = $app.newFilesystem();
-      try {
-        var attrs = sfs.attributes(fileCollectionId + '/' + recordId + '/' + fname);
-        return attrs && typeof attrs.size === 'number' ? attrs.size : -1;
-      } catch (_) {
-        return -1;
-      } finally {
-        sfs.close();
+      function fileDedupKey(name, size) {
+        return String(name || '') + '::' + String(size == null ? '' : size);
       }
-    }
-    var existing = {};
-    var curFiles = $app.findRecordsByFilter(
-      'invoice_files',
-      'invoice_id = "' + copy.id + '" && is_deleted != true',
-      '',
-      0,
-      0,
-    );
-    for (var ci = 0; ci < curFiles.length; ci++) {
-      var cur = curFiles[ci];
-      var curFile = cur.get('file');
-      if (!curFile) continue;
-      var curSize = getFileSize(fCol.id, cur.id, curFile);
-      existing[fileDedupKey(cur.get('name'), curSize)] = true;
-      if (curSize < 0) existing[fileDedupKey(cur.get('name'), -1)] = true;
-    }
-    var srcName = fileRec.get('name') || filename || 'файл';
-    var srcSize = getFileSize(fCol.id, fileRec.id, filename);
-    var key = fileDedupKey(srcName, srcSize);
-    if (existing[key] || (srcSize < 0 && existing[fileDedupKey(srcName, -1)])) continue;
-
-    var copied = false;
-    var lastErr = null;
-    for (var attempt = 1; attempt <= 3; attempt++) {
-      try {
-        var fs = $app.newFilesystem();
+      function getFileSize(fileCollectionId, recordId, fname) {
+        var sfs = $app.newFilesystem();
         try {
-          var fileKey = fCol.id + '/' + fileRec.id + '/' + filename;
-          var reuploadableFile = fs.getReuploadableFile(fileKey, true);
-          var newFile = new Record(fCol);
-          newFile.set('invoice_id', copy.id);
-          newFile.set('organization_id', copyOrg);
-          newFile.set('name', srcName);
-          newFile.set('file', reuploadableFile);
-          $app.save(newFile);
-          copied = true;
-          break;
+          var attrs = sfs.attributes(fileCollectionId + '/' + recordId + '/' + fname);
+          return attrs && typeof attrs.size === 'number' ? attrs.size : -1;
+        } catch (_) {
+          return -1;
         } finally {
-          fs.close();
+          sfs.close();
         }
-      } catch (err) {
-        lastErr = err;
+      }
+      var existing = {};
+      var curFiles = $app.findRecordsByFilter(
+        'invoice_files',
+        'invoice_id = "' + copy.id + '" && is_deleted != true',
+        '',
+        0,
+        0,
+      );
+      for (var ci = 0; ci < curFiles.length; ci++) {
+        var cur = curFiles[ci];
+        var curFile = cur.get('file');
+        if (!curFile) continue;
+        var curSize = getFileSize(fCol.id, cur.id, curFile);
+        existing[fileDedupKey(cur.get('name'), curSize)] = true;
+        if (curSize < 0) existing[fileDedupKey(cur.get('name'), -1)] = true;
+      }
+      var srcName = fileRec.get('name') || filename || 'файл';
+      var srcSize = getFileSize(fCol.id, fileRec.id, filename);
+      var key = fileDedupKey(srcName, srcSize);
+      if (existing[key] || (srcSize < 0 && existing[fileDedupKey(srcName, -1)])) continue;
+
+      var copied = false;
+      var lastErr = null;
+      for (var attempt = 1; attempt <= 3; attempt++) {
+        try {
+          var fs = $app.newFilesystem();
+          try {
+            var fileKey = fCol.id + '/' + fileRec.id + '/' + filename;
+            var reuploadableFile = fs.getReuploadableFile(fileKey, true);
+            var newFile = new Record(fCol);
+            newFile.set('invoice_id', copy.id);
+            newFile.set('organization_id', copyOrg);
+            newFile.set('name', srcName);
+            newFile.set('file', reuploadableFile);
+            $app.save(newFile);
+            copied = true;
+            break;
+          } finally {
+            fs.close();
+          }
+        } catch (err) {
+          lastErr = err;
+          console.error(
+            '[invoices:file-copy] sync attempt ' +
+              attempt +
+              '/3 to=' +
+              copy.id +
+              ' name=' +
+              srcName +
+              ': ' +
+              String(err),
+          );
+        }
+      }
+      if (!copied) {
         console.error(
-          '[invoices:file-copy] sync attempt ' +
-            attempt +
-            '/3 to=' +
+          '[invoices:file-copy][LOUD] sync failed copy=' +
             copy.id +
             ' name=' +
             srcName +
-            ': ' +
-            String(err),
+            ' err=' +
+            String(lastErr),
         );
       }
-    }
-    if (!copied) {
-      console.error(
-        '[invoices:file-copy][LOUD] sync failed copy=' +
-          copy.id +
-          ' name=' +
-          srcName +
-          ' err=' +
-          String(lastErr),
-      );
-    }
     }
   } catch (err) {
     console.error('[invoices:file-copy] sync ' + String(err));
@@ -369,84 +369,84 @@ onRecordAfterUpdateSuccess((e) => {
       var copy = copies[i];
       var copyOrg = copy.get('organization_id');
 
-    function fileDedupKey(name, size) {
-      return String(name || '') + '::' + String(size == null ? '' : size);
-    }
-    function getFileSize(fileCollectionId, recordId, fname) {
-      var sfs = $app.newFilesystem();
-      try {
-        var attrs = sfs.attributes(fileCollectionId + '/' + recordId + '/' + fname);
-        return attrs && typeof attrs.size === 'number' ? attrs.size : -1;
-      } catch (_) {
-        return -1;
-      } finally {
-        sfs.close();
+      function fileDedupKey(name, size) {
+        return String(name || '') + '::' + String(size == null ? '' : size);
       }
-    }
-    var existing = {};
-    var curFiles = $app.findRecordsByFilter(
-      'invoice_files',
-      'invoice_id = "' + copy.id + '" && is_deleted != true',
-      '',
-      0,
-      0,
-    );
-    for (var ci = 0; ci < curFiles.length; ci++) {
-      var cur = curFiles[ci];
-      var curFile = cur.get('file');
-      if (!curFile) continue;
-      var curSize = getFileSize(fCol.id, cur.id, curFile);
-      existing[fileDedupKey(cur.get('name'), curSize)] = true;
-      if (curSize < 0) existing[fileDedupKey(cur.get('name'), -1)] = true;
-    }
-    var srcName = fileRec.get('name') || filename || 'файл';
-    var srcSize = getFileSize(fCol.id, fileRec.id, filename);
-    var key = fileDedupKey(srcName, srcSize);
-    if (existing[key] || (srcSize < 0 && existing[fileDedupKey(srcName, -1)])) continue;
-
-    var copied = false;
-    var lastErr = null;
-    for (var attempt = 1; attempt <= 3; attempt++) {
-      try {
-        var fs = $app.newFilesystem();
+      function getFileSize(fileCollectionId, recordId, fname) {
+        var sfs = $app.newFilesystem();
         try {
-          var fileKey = fCol.id + '/' + fileRec.id + '/' + filename;
-          var reuploadableFile = fs.getReuploadableFile(fileKey, true);
-          var newFile = new Record(fCol);
-          newFile.set('invoice_id', copy.id);
-          newFile.set('organization_id', copyOrg);
-          newFile.set('name', srcName);
-          newFile.set('file', reuploadableFile);
-          $app.save(newFile);
-          copied = true;
-          break;
+          var attrs = sfs.attributes(fileCollectionId + '/' + recordId + '/' + fname);
+          return attrs && typeof attrs.size === 'number' ? attrs.size : -1;
+        } catch (_) {
+          return -1;
         } finally {
-          fs.close();
+          sfs.close();
         }
-      } catch (err) {
-        lastErr = err;
+      }
+      var existing = {};
+      var curFiles = $app.findRecordsByFilter(
+        'invoice_files',
+        'invoice_id = "' + copy.id + '" && is_deleted != true',
+        '',
+        0,
+        0,
+      );
+      for (var ci = 0; ci < curFiles.length; ci++) {
+        var cur = curFiles[ci];
+        var curFile = cur.get('file');
+        if (!curFile) continue;
+        var curSize = getFileSize(fCol.id, cur.id, curFile);
+        existing[fileDedupKey(cur.get('name'), curSize)] = true;
+        if (curSize < 0) existing[fileDedupKey(cur.get('name'), -1)] = true;
+      }
+      var srcName = fileRec.get('name') || filename || 'файл';
+      var srcSize = getFileSize(fCol.id, fileRec.id, filename);
+      var key = fileDedupKey(srcName, srcSize);
+      if (existing[key] || (srcSize < 0 && existing[fileDedupKey(srcName, -1)])) continue;
+
+      var copied = false;
+      var lastErr = null;
+      for (var attempt = 1; attempt <= 3; attempt++) {
+        try {
+          var fs = $app.newFilesystem();
+          try {
+            var fileKey = fCol.id + '/' + fileRec.id + '/' + filename;
+            var reuploadableFile = fs.getReuploadableFile(fileKey, true);
+            var newFile = new Record(fCol);
+            newFile.set('invoice_id', copy.id);
+            newFile.set('organization_id', copyOrg);
+            newFile.set('name', srcName);
+            newFile.set('file', reuploadableFile);
+            $app.save(newFile);
+            copied = true;
+            break;
+          } finally {
+            fs.close();
+          }
+        } catch (err) {
+          lastErr = err;
+          console.error(
+            '[invoices:file-copy] sync-upd attempt ' +
+              attempt +
+              '/3 to=' +
+              copy.id +
+              ' name=' +
+              srcName +
+              ': ' +
+              String(err),
+          );
+        }
+      }
+      if (!copied) {
         console.error(
-          '[invoices:file-copy] sync-upd attempt ' +
-            attempt +
-            '/3 to=' +
+          '[invoices:file-copy][LOUD] sync-upd failed copy=' +
             copy.id +
             ' name=' +
             srcName +
-            ': ' +
-            String(err),
+            ' err=' +
+            String(lastErr),
         );
       }
-    }
-    if (!copied) {
-      console.error(
-        '[invoices:file-copy][LOUD] sync-upd failed copy=' +
-          copy.id +
-          ' name=' +
-          srcName +
-          ' err=' +
-          String(lastErr),
-      );
-    }
     }
   } catch (err) {
     console.error('[invoices:file-copy] sync-upd ' + String(err));

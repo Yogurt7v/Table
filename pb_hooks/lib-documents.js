@@ -169,9 +169,16 @@ function createAutoDocument(app, e, invoice, root, actorId, actorName) {
       changes: [
         { field: 'accounting_object_id', to: objectId, to_label: '' },
         { field: 'seq', to: document.get('seq') },
-        { field: 'counterparty', to: String(root.get('counterparty') || invoice.get('counterparty') || '') },
+        {
+          field: 'counterparty',
+          to: String(root.get('counterparty') || invoice.get('counterparty') || ''),
+        },
         { field: 'amount', to: Number(root.get('amount')) || 0 },
-        { field: 'responsible_id', to: responsibleId, to_label: document.get('responsible_name') || '' },
+        {
+          field: 'responsible_id',
+          to: responsibleId,
+          to_label: document.get('responsible_name') || '',
+        },
       ],
       meta: {
         creation_mode: 'auto',
@@ -346,10 +353,18 @@ function handleInvoice(app, e, invoice, oldPaid) {
     };
     if (applyInvoiceFields(existing, invoice, root)) {
       var syncChanges = [];
-      var syncFields = ['payment_date', 'counterparty', 'purpose', 'contract_no', 'invoice_no', 'amount'];
+      var syncFields = [
+        'payment_date',
+        'counterparty',
+        'purpose',
+        'contract_no',
+        'invoice_no',
+        'amount',
+      ];
       for (var si = 0; si < syncFields.length; si++) {
         var sk = syncFields[si];
-        var afterVal = sk === 'amount' ? Number(existing.get(sk)) || 0 : String(existing.get(sk) || '');
+        var afterVal =
+          sk === 'amount' ? Number(existing.get(sk)) || 0 : String(existing.get(sk) || '');
         if (String(beforeSync[sk]) !== String(afterVal)) {
           syncChanges.push({ field: sk, from: beforeSync[sk], to: afterVal });
         }
