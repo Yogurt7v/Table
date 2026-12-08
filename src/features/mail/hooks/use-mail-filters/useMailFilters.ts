@@ -31,7 +31,9 @@ const ATTACHMENTS = new Set(['any', 'with', 'without']);
 const DELIVERY_METHODS = new Set(['email', 'post', 'courier', 'personal', 'other']);
 
 function sanitizeStringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : [];
 }
 
 function loadMailFilters(initial?: Partial<MailFilterState>): MailFilterState {
@@ -40,7 +42,9 @@ function loadMailFilters(initial?: Partial<MailFilterState>): MailFilterState {
   const merged = { ...defaults, ...stored, ...initial };
   return {
     ...defaults,
-    period: PERIODS.has(merged.period as string) ? (merged.period as MailFilterState['period']) : defaults.period,
+    period: PERIODS.has(merged.period as string)
+      ? (merged.period as MailFilterState['period'])
+      : defaults.period,
     customFrom: typeof merged.customFrom === 'string' ? merged.customFrom : defaults.customFrom,
     customTo: typeof merged.customTo === 'string' ? merged.customTo : defaults.customTo,
     accountingObjectIds: sanitizeStringArray(merged.accountingObjectIds),
@@ -50,7 +54,8 @@ function loadMailFilters(initial?: Partial<MailFilterState>): MailFilterState {
     ),
     withoutDeliveryMethod: Boolean(merged.withoutDeliveryMethod),
     responsibleIds: sanitizeStringArray(merged.responsibleIds),
-    counterparty: typeof merged.counterparty === 'string' ? merged.counterparty : defaults.counterparty,
+    counterparty:
+      typeof merged.counterparty === 'string' ? merged.counterparty : defaults.counterparty,
     attachments: ATTACHMENTS.has(merged.attachments as string)
       ? (merged.attachments as MailFilterState['attachments'])
       : defaults.attachments,

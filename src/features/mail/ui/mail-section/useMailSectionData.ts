@@ -54,8 +54,7 @@ export function useMailSectionData(orgId: string, tab: MailType) {
 
   const filters = useMailFilters();
   const [debouncedSearch] = useDebouncedValue(filters.filters.search, 400);
-  const effectiveSearch =
-    debouncedSearch.trim().length >= 3 ? debouncedSearch.trim() : '';
+  const effectiveSearch = debouncedSearch.trim().length >= 3 ? debouncedSearch.trim() : '';
   const isSearchMode = effectiveSearch.length >= 3;
 
   const [page, setPage] = useState(1);

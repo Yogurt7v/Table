@@ -14,10 +14,7 @@ import { DatePickerInput } from '@mantine/dates';
 import { IconHistory } from '@tabler/icons-react';
 import type { DeliveryMethod, MailType } from '@/shared/types';
 import { useRef } from 'react';
-import {
-  COMMENT_EMOJI_FONT_SIZE,
-  COMMENT_EMOJIS,
-} from '@/shared/model/comment-emojis';
+import { COMMENT_EMOJI_FONT_SIZE, COMMENT_EMOJIS } from '@/shared/model/comment-emojis';
 import { dateKeyToLocalDate, localDateToDateKey } from '@/features/mail/model/mail-date';
 import {
   MAIL_COUNTERPARTY_FIELD_LABELS,
