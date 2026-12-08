@@ -139,19 +139,21 @@ export function useInvoicePaymentActions({
                 },
               });
             }
-            void syncInvoiceCopy(invoice, newAmounts, true, date.slice(0, 10)).then(async (copy) => {
-              queryClient.invalidateQueries({ queryKey: ['invoices', orgId] });
-              queryClient.invalidateQueries({ queryKey: ['invoice_files', orgId] });
-              if (copy) {
-                const check = await verifyRemainderCopyFiles(invoice.id, copy.id);
-                if (!check.ok) {
-                  const names = Array.from(new Set(check.missing)).join(', ');
-                  const msg = `Не удалось скопировать файлы в копию счёта: ${names}. Прикрепите их вручную.`;
-                  console.error('[invoice-copy-verify][LOUD]', msg);
-                  window.alert(msg);
+            void syncInvoiceCopy(invoice, newAmounts, true, date.slice(0, 10)).then(
+              async (copy) => {
+                queryClient.invalidateQueries({ queryKey: ['invoices', orgId] });
+                queryClient.invalidateQueries({ queryKey: ['invoice_files', orgId] });
+                if (copy) {
+                  const check = await verifyRemainderCopyFiles(invoice.id, copy.id);
+                  if (!check.ok) {
+                    const names = Array.from(new Set(check.missing)).join(', ');
+                    const msg = `Не удалось скопировать файлы в копию счёта: ${names}. Прикрепите их вручную.`;
+                    console.error('[invoice-copy-verify][LOUD]', msg);
+                    window.alert(msg);
+                  }
                 }
-              }
-            });
+              },
+            );
             notifications.show({ color: 'green', message: 'Статус счёта обновлён' });
           },
           onError: (error) => {

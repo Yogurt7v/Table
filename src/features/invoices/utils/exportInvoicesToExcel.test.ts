@@ -673,14 +673,22 @@ describe('exportInvoicesToExcel', () => {
 
   describe('пустые входные данные', () => {
     it('без счетов оставляет только шапку и нулевой итог', async () => {
-      const data = await runExport({ invoices: [], objects: [accObj1], visibleColumns: ['amount'] });
+      const data = await runExport({
+        invoices: [],
+        objects: [accObj1],
+        visibleColumns: ['amount'],
+      });
 
       expect(data).toEqual([[ORG_NAME], ['01.06.2026'], [], ['Итого по всем объектам: 0,00 ₽']]);
       expect(xlsxSpy.writeFile).toHaveBeenCalledTimes(1);
     });
 
     it('без объектов не печатает ни одного счёта и даёт нулевой итог', async () => {
-      const data = await runExport({ invoices: [invoice()], objects: [], visibleColumns: ['amount'] });
+      const data = await runExport({
+        invoices: [invoice()],
+        objects: [],
+        visibleColumns: ['amount'],
+      });
 
       expect(data).toEqual([[ORG_NAME], ['01.06.2026'], [], ['Итого по всем объектам: 0,00 ₽']]);
       expect(xlsxSpy.writeFile).toHaveBeenCalledTimes(1);
