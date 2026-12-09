@@ -54,6 +54,7 @@ function getEventStatus(notification: INotification): EventStatus {
     case 'document_created':
     case 'document_assigned':
     case 'document_status':
+    case 'document_file_added':
     case 'document_moved':
     case 'document_archived':
     case 'document_restored':

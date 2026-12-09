@@ -15,6 +15,7 @@ export interface INotification {
     | 'document_created'
     | 'document_assigned'
     | 'document_status'
+    | 'document_file_added'
     | 'document_moved'
     | 'document_archived'
     | 'document_restored'
