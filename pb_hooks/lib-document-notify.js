@@ -34,6 +34,30 @@ function amountText(amount) {
   return String(Math.round(value));
 }
 
+/** Creates one document notification for a single recipient. */
+function createDocumentNotification(app, document, userId, type, text, author) {
+  try {
+    var organizationId = String(document.get('organization_id') || '');
+    var collection = app.findCollectionByNameOrId('notifications');
+    var notification = new Record(collection);
+    notification.set('organization_id', organizationId);
+    notification.set('user_id', userId);
+    notification.set('document_id', document.id);
+    notification.set('type', type);
+    notification.set('event', truncate(text, 500));
+    notification.set('message', truncate(text, 2000));
+    notification.set('actor_name', truncate(author, 255));
+    notification.set('read', false);
+    notification.set('object_name', objectNameOf(app, document.get('accounting_object_id')));
+    notification.set('amount', Number(document.get('amount')) || 0);
+    notification.set('paid', false);
+    notification.set('invoice_date', document.get('payment_date') || '');
+    app.save(notification);
+  } catch (err) {
+    console.error('[documents:notify]', String(err));
+  }
+}
+
 /**
  * Notify the responsible user plus admins/moderators. Boss and guest are excluded
  * by role, and the actor never receives their own action. Stable recipients are
@@ -61,27 +85,59 @@ function notifyDocument(app, document, type, text, actorId, actorName) {
     if (role === 'boss' || role === 'guest') continue;
     if (role !== 'admin' && role !== 'moderator' && userId !== responsibleId) continue;
     seen[userId] = true;
-
-    try {
-      var collection = app.findCollectionByNameOrId('notifications');
-      var notification = new Record(collection);
-      notification.set('organization_id', organizationId);
-      notification.set('user_id', userId);
-      notification.set('document_id', document.id);
-      notification.set('type', type);
-      notification.set('event', truncate(text, 500));
-      notification.set('message', truncate(text, 2000));
-      notification.set('actor_name', truncate(author, 255));
-      notification.set('read', false);
-      notification.set('object_name', objectNameOf(app, document.get('accounting_object_id')));
-      notification.set('amount', Number(document.get('amount')) || 0);
-      notification.set('paid', false);
-      notification.set('invoice_date', document.get('payment_date') || '');
-      app.save(notification);
-    } catch (err) {
-      console.error('[documents:notify]', String(err));
-    }
+    createDocumentNotification(app, document, userId, type, text, author);
   }
+}
+
+/** Checks whether the user holds admin/moderator role in the document's organization. */
+function isAdminOrModerator(app, document, userId) {
+  var organizationId = String(document.get('organization_id') || '');
+  if (!organizationId || !userId) return false;
+  try {
+    var rows = app.findRecordsByFilter(
+      'organization_users',
+      'organization_id = "' + organizationId + '" && user_id = "' + userId + '"',
+      '',
+      1,
+      0,
+    );
+    if (!rows || rows.length === 0) return false;
+    var role = String(rows[0].get('role') || '');
+    return role === 'admin' || role === 'moderator';
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * When an admin/moderator attaches a file the status notification is suppressed,
+ * so the responsible user would learn nothing. Send them a dedicated event instead.
+ */
+function notifyFileAddedToResponsible(app, file) {
+  var documentId = String(file.get('document_id') || '');
+  var actorId = String(file.get('uploaded_by') || '');
+  if (!documentId) return;
+
+  var document = null;
+  try {
+    document = app.findRecordById('documents', documentId);
+  } catch (_) {
+    return;
+  }
+  if (!document || !isAdminOrModerator(app, document, actorId)) return;
+
+  var responsibleId = String(document.get('responsible_id') || '');
+  if (!responsibleId || responsibleId === actorId) return;
+  var author =
+    String(file.get('uploaded_by_name') || '') || actorNameOf(app, actorId) || 'Пользователь';
+  createDocumentNotification(
+    app,
+    document,
+    responsibleId,
+    'document_file_added',
+    'Файл добавлен: ' + documentLabel(document),
+    author,
+  );
 }
 
 function documentLabel(document) {
@@ -104,7 +160,24 @@ function notifyDocumentCreated(app, document) {
   );
 }
 
-function notifyDocumentUpdate(app, oldDocument, document, auth) {
+/**
+ * File uploads/deletes mark the document update with ?doc_status_source=file_added
+ * or file_removed. Suppress only the status notification when that marker is present
+ * and the authenticated actor is an admin/moderator in the document's organization.
+ */
+function fileOperationOf(requestInfo) {
+  var info = requestInfo || {};
+  var query = info.query || {};
+  var source = String(query['doc_status_source'] || '');
+  return source === 'file_added' || source === 'file_removed' ? source : '';
+}
+
+function shouldSuppressFileStatusNotification(app, document, requestInfo, auth) {
+  if (!fileOperationOf(requestInfo) || !auth) return false;
+  return isAdminOrModerator(app, document, String(auth.id || ''));
+}
+
+function notifyDocumentUpdate(app, oldDocument, document, auth, requestInfo) {
   if (!oldDocument) return;
   var actorId = auth ? String(auth.id) : String(document.get('created_by') || '');
   var actorName = auth
@@ -132,17 +205,20 @@ function notifyDocumentUpdate(app, oldDocument, document, auth) {
   var oldConfirmed = oldDocument.get('confirmed') === true;
   var newConfirmed = document.get('confirmed') === true;
   if (oldProvided !== newProvided || oldConfirmed !== newConfirmed) {
-    var parts = [];
-    if (oldProvided !== newProvided) parts.push('Предоставлен: ' + (newProvided ? 'да' : 'нет'));
-    if (oldConfirmed !== newConfirmed) parts.push('Подтверждён: ' + (newConfirmed ? 'да' : 'нет'));
-    notifyDocument(
-      app,
-      document,
-      'document_status',
-      'Статус документа: ' + label + ' — ' + parts.join(', '),
-      actorId,
-      actorName,
-    );
+    if (!shouldSuppressFileStatusNotification(app, document, requestInfo, auth)) {
+      var parts = [];
+      if (oldProvided !== newProvided) parts.push('Предоставлен: ' + (newProvided ? 'да' : 'нет'));
+      if (oldConfirmed !== newConfirmed)
+        parts.push('Подтверждён: ' + (newConfirmed ? 'да' : 'нет'));
+      notifyDocument(
+        app,
+        document,
+        'document_status',
+        'Статус документа: ' + label + ' — ' + parts.join(', '),
+        actorId,
+        actorName,
+      );
+    }
   }
 
   var oldObject = String(oldDocument.get('accounting_object_id') || '');
@@ -225,6 +301,7 @@ module.exports = {
   notifyDocument: notifyDocument,
   notifyDocumentCreated: notifyDocumentCreated,
   notifyDocumentUpdate: notifyDocumentUpdate,
+  notifyFileAddedToResponsible: notifyFileAddedToResponsible,
   notifyComment: notifyComment,
   actorNameOf: actorNameOf,
 };

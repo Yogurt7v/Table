@@ -22,12 +22,22 @@ onRecordUpdateRequest((e) => {
       oldDocument,
       e.record,
       e.auth,
+      e.requestInfo(),
     );
   } catch (err) {
     console.error('[documents:notify-update]', String(err));
   }
   e.next();
 }, 'documents');
+
+onRecordCreate((e) => {
+  try {
+    require(__hooks + '/lib-document-notify.js').notifyFileAddedToResponsible($app, e.record);
+  } catch (err) {
+    console.error('[document-files:notify]', String(err));
+  }
+  e.next();
+}, 'document_files');
 
 onRecordCreate((e) => {
   try {
