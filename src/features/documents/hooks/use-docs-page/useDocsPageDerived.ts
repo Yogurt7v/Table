@@ -125,7 +125,7 @@ export function useDocsPageDerived({
       if (document.is_deleted) return false;
       if (statusFilter) {
         if (statusFilter === 'in_progress') {
-          if (document.provided || document.confirmed) return false;
+          if (document.confirmed) return false;
         } else if (statusFilter === 'provided') {
           if (!document.provided || document.confirmed) return false;
         } else if (statusFilter === 'confirmed') {

@@ -1,9 +1,15 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { IAccountingObject, IDocument } from '@/shared/types';
+import type { DocumentStatusFilter } from './docs-page-types';
 import { useDocsPageDerived } from './useDocsPageDerived';
 
-function makeDocument(id: string, objectId: string, confirmed: boolean): IDocument {
+function makeDocument(
+  id: string,
+  objectId: string,
+  confirmed: boolean,
+  provided: boolean = confirmed,
+): IDocument {
   return {
     id,
     organization_id: 'org-1',
@@ -19,7 +25,7 @@ function makeDocument(id: string, objectId: string, confirmed: boolean): IDocume
     created_by: 'user-1',
     creation_mode: 'manual',
     sync_locked: false,
-    provided: confirmed,
+    provided,
     confirmed,
     payment_cancelled: false,
     is_deleted: false,
@@ -31,7 +37,7 @@ const objects: IAccountingObject[] = [
   { id: 'obj-2', organization_id: 'org-1', name: 'Объект 2' },
 ];
 
-function renderDerived(documents: IDocument[]) {
+function renderDerived(documents: IDocument[], statusFilter: DocumentStatusFilter | null = null) {
   return renderHook(() =>
     useDocsPageDerived({
       currentOrgId: 'org-1',
@@ -43,7 +49,7 @@ function renderDerived(documents: IDocument[]) {
       filterCounterparty: '',
       filterResponsibleIds: [],
       matchingCommentIds: new Set(),
-      statusFilter: null,
+      statusFilter,
       filterObjectIds: [],
       filterPaymentDate: null,
       paymentDateRange: [null, null],
@@ -78,5 +84,40 @@ describe('useDocsPageDerived', () => {
       ['obj-1', 1],
       ['obj-2', 1],
     ]);
+  });
+
+  it('фильтр «В работе» показывает все неподтверждённые документы независимо от provided', () => {
+    const documents = [
+      makeDocument('doc-none', 'obj-1', false, false),
+      makeDocument('doc-provided', 'obj-1', false, true),
+      makeDocument('doc-confirmed-only', 'obj-1', true, false),
+      makeDocument('doc-both', 'obj-1', true, true),
+    ];
+
+    const { result } = renderDerived(documents, 'in_progress');
+
+    expect(result.current.visibleDocuments.map((document) => document.id)).toEqual([
+      'doc-none',
+      'doc-provided',
+    ]);
+  });
+
+  it('фильтры «Предоставлен» и «Подтверждён» не изменились', () => {
+    const documents = [
+      makeDocument('doc-none', 'obj-1', false, false),
+      makeDocument('doc-provided', 'obj-1', false, true),
+      makeDocument('doc-both', 'obj-1', true, true),
+    ];
+
+    expect(
+      renderDerived(documents, 'provided').result.current.visibleDocuments.map(
+        (document) => document.id,
+      ),
+    ).toEqual(['doc-provided']);
+    expect(
+      renderDerived(documents, 'confirmed').result.current.visibleDocuments.map(
+        (document) => document.id,
+      ),
+    ).toEqual(['doc-both']);
   });
 });
