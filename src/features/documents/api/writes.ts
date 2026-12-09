@@ -216,7 +216,10 @@ export async function uploadDocumentFile(
   const payload: Partial<IDocument> = {};
   if (!document.provided) payload.provided = true;
   if (Object.keys(payload).length > 0) {
-    await pb.collection(DOCUMENTS_COLLECTION).update<IDocument>(document.id, payload);
+    // Метка говорит серверному хуку, что статус изменён загрузкой файла, а не вручную.
+    await pb.collection(DOCUMENTS_COLLECTION).update<IDocument>(document.id, payload, {
+      query: { doc_status_source: 'file_added' },
+    });
   }
 
   const changes: DocumentHistoryChange[] = [];
@@ -270,8 +273,11 @@ export async function deleteDocumentFile(
 
   let updated = document;
   if (Object.keys(payload).length > 0) {
+    // Метка говорит серверному хуку, что статус изменён файловой операцией, а не вручную.
     updated = normalizeDocument(
-      await pb.collection(DOCUMENTS_COLLECTION).update<IDocument>(document.id, payload),
+      await pb.collection(DOCUMENTS_COLLECTION).update<IDocument>(document.id, payload, {
+        query: { doc_status_source: 'file_removed' },
+      }),
     );
   }
 
