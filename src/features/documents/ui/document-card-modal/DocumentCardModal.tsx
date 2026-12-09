@@ -192,7 +192,11 @@ export function DocumentCardModal({
 
           {/* Вкладка «История» */}
           <Tabs.Panel value="history" pt="md">
-            <DocumentCardModalHistory history={ctx.history} loading={ctx.historyQuery.isLoading} />
+            <DocumentCardModalHistory
+              history={ctx.history}
+              loading={ctx.historyQuery.isLoading}
+              users={users}
+            />
           </Tabs.Panel>
         </Tabs>
       </Modal>

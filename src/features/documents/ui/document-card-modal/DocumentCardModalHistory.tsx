@@ -1,7 +1,7 @@
 import { Center, Group, Loader, Paper, ScrollArea, Stack, Text, ThemeIcon } from '@mantine/core';
 import { IconHistory } from '@tabler/icons-react';
 import dayjs from 'dayjs';
-import type { IDocumentHistory } from '@/shared/types';
+import type { IDocumentHistory, IUser } from '@/shared/types';
 import { HISTORY_LABELS } from './document-card-modal-constants';
 import { historyDetails } from './document-card-modal-utils';
 
@@ -9,13 +9,18 @@ import { historyDetails } from './document-card-modal-utils';
 export interface DocumentCardModalHistoryProps {
   history: IDocumentHistory[];
   loading: boolean;
+  users: IUser[];
 }
 
 /**
  * Вкладка «История»: лента изменений документа с автором, временем
  * и деталями изменённых полей.
  */
-export function DocumentCardModalHistory({ history, loading }: DocumentCardModalHistoryProps) {
+export function DocumentCardModalHistory({
+  history,
+  loading,
+  users,
+}: DocumentCardModalHistoryProps) {
   if (loading) {
     return <Loader size="sm" />;
   }
@@ -40,7 +45,7 @@ export function DocumentCardModalHistory({ history, loading }: DocumentCardModal
     <ScrollArea.Autosize mah={520}>
       <Stack gap="xs">
         {history.map((record) => {
-          const details = historyDetails(record.previous_data, record.type);
+          const details = historyDetails(record.previous_data, record.type, users);
           return (
             <Paper key={record.id} withBorder p="sm" radius="md">
               <Group justify="space-between" mb={4} align="flex-start" wrap="nowrap">
