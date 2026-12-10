@@ -1,15 +1,6 @@
 import { useEffect, useState } from 'react';
-import {
-  Accordion,
-  Alert,
-  Center,
-  Group,
-  Loader,
-  Modal,
-  Stack,
-  Text,
-  ThemeIcon,
-} from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import { Accordion, Alert, Center, Group, Modal, Stack, Text, ThemeIcon } from '@mantine/core';
 import { loadChangelog } from '@/features/admin/model/changelog';
 import type { ChangelogRelease } from '@/features/admin/model/changelog';
 
@@ -81,7 +72,7 @@ export function ChangelogModal({ opened, onClose }: ChangelogModalProps) {
       {/* Индикатор загрузки — плавное появление вместо «пустого» модального окна */}
       {!error && loading && (
         <Center py="xl">
-          <Loader size="sm" />
+          <LoadingSkeleton size="sm" />
         </Center>
       )}
 

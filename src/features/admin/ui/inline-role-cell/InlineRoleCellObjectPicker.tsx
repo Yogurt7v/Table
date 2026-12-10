@@ -1,15 +1,6 @@
 import { useState } from 'react';
-import {
-  Button,
-  Checkbox,
-  CheckboxGroup,
-  Group,
-  Loader,
-  ScrollArea,
-  Stack,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import { Button, Checkbox, CheckboxGroup, Group, ScrollArea, Stack, Text, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { useAccountingObjects } from '@/features/accounts/hooks/useAccountingObjects';
 
@@ -27,7 +18,7 @@ export function InlineRoleCellObjectPicker({
   const { data: objects, isLoading } = useAccountingObjects(orgId);
   const [search, setSearch] = useState('');
 
-  if (isLoading) return <Loader size="xs" />;
+  if (isLoading) return <LoadingSkeleton size="xs" />;
 
   if (!objects || objects.length === 0) {
     return (

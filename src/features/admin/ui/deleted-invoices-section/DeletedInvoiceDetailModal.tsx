@@ -1,4 +1,14 @@
-import { Modal, Tabs, Table, Text, Group, Stack, Anchor, Loader, Box } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import {
+  Modal,
+  Tabs,
+  Table,
+  Text,
+  Group,
+  Stack,
+  Anchor,
+  Box,
+} from '@mantine/core';
 import { IconPaperclip } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import {
@@ -120,7 +130,7 @@ function Row({ label, value }: { label: string; value: string }) {
 function HistoryTab({ invoiceId }: { invoiceId: string }) {
   const { data: history, isLoading } = useDeletedInvoiceHistory(invoiceId);
 
-  if (isLoading) return <Loader size="sm" />;
+  if (isLoading) return <LoadingSkeleton size="sm" />;
 
   if (!history || history.length === 0) {
     return (
@@ -157,7 +167,7 @@ function HistoryTab({ invoiceId }: { invoiceId: string }) {
 function FilesTab({ invoiceId }: { invoiceId: string }) {
   const { data: files, isLoading } = useDeletedInvoiceFiles(invoiceId);
 
-  if (isLoading) return <Loader size="sm" />;
+  if (isLoading) return <LoadingSkeleton size="sm" />;
 
   if (!files || files.length === 0) {
     return (

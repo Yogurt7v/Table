@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import {
   Table,
   Text,
@@ -8,7 +9,6 @@ import {
   Title,
   Stack,
   Button,
-  Loader,
   Pagination,
   ActionIcon,
 } from '@mantine/core';
@@ -149,7 +149,7 @@ export function DeletedInvoicesSection({
 
       {isLoading && (
         <Group justify="center" py="xl">
-          <Loader size="lg" />
+          <LoadingSkeleton size="lg" />
         </Group>
       )}
 

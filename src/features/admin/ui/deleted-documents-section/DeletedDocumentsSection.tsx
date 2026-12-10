@@ -1,16 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActionIcon,
-  Box,
-  Button,
-  Group,
-  Loader,
-  Pagination,
-  Table,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import { ActionIcon, Box, Button, Group, Pagination, Table, Text, TextInput, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconSearch, IconX } from '@tabler/icons-react';
 import dayjs from 'dayjs';
@@ -193,7 +183,7 @@ export function DeletedDocumentsSection({
 
       {archivedQuery.isLoading && (
         <Group justify="center" py="xl">
-          <Loader size="lg" />
+          <LoadingSkeleton size="lg" />
         </Group>
       )}
 

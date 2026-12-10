@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import {
   ActionIcon,
   Box,
   Button,
   Group,
-  Loader,
   Pagination,
   Stack,
   Table,
@@ -196,7 +196,7 @@ export function DeletedMailsSection({ orgId }: DeletedMailsSectionProps) {
           <Stack gap="xs">
             {isLoading && (
               <Group justify="center" py="xl">
-                <Loader size="lg" />
+                <LoadingSkeleton size="lg" />
               </Group>
             )}
 
