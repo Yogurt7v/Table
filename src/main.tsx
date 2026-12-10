@@ -13,6 +13,7 @@ import { SearchProvider } from '@/shared/context/SearchContext';
 import { InvoiceNavigationProvider } from '@/shared/context/InvoiceNavigationContext';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { OrgPrimaryProvider } from '@/shared/components/OrgPrimaryProvider';
+import { PwaUpdatePrompt } from '@/shared/components/PwaUpdatePrompt';
 import { theme } from './theme.ts';
 import App from './App.tsx';
 
@@ -55,6 +56,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <MantineProvider theme={theme} defaultColorScheme="light">
         <Notifications />
+        <PwaUpdatePrompt />
         <DatesProvider settings={{ locale: 'ru' }}>
           <BrowserRouter>
             <ErrorBoundary>
