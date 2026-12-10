@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { Loader } from '@mantine/core';
+
 import { AppLayout } from './layouts/AppLayout.tsx';
 import { RequireAuth } from '@/shared/components/RequireAuth';
 import { MainPage } from './pages/MainPage.tsx';
@@ -25,7 +26,7 @@ export default function App() {
           <Route
             path="/mail"
             element={
-              <Suspense fallback={<Loader size="sm" />}>
+              <Suspense fallback={<LoadingSkeleton size="sm" />}>
                 <MailPage />
               </Suspense>
             }
@@ -33,7 +34,7 @@ export default function App() {
           <Route
             path="/docs"
             element={
-              <Suspense fallback={<Loader size="sm" />}>
+              <Suspense fallback={<LoadingSkeleton size="sm" />}>
                 <DocsPage />
               </Suspense>
             }
@@ -41,7 +42,7 @@ export default function App() {
           <Route
             path="/admin"
             element={
-              <Suspense fallback={<Loader size="sm" />}>
+              <Suspense fallback={<LoadingSkeleton size="sm" />}>
                 <AdminPage />
               </Suspense>
             }
