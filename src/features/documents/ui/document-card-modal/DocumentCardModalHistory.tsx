@@ -1,4 +1,5 @@
-import { Center, Group, Loader, Paper, ScrollArea, Stack, Text, ThemeIcon } from '@mantine/core';
+import { Center, Group, Paper, ScrollArea, Stack, Text, ThemeIcon } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconHistory } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import type { IDocumentHistory, IUser } from '@/shared/types';
@@ -22,7 +23,7 @@ export function DocumentCardModalHistory({
   users,
 }: DocumentCardModalHistoryProps) {
   if (loading) {
-    return <Loader size="sm" />;
+    return <LoadingSkeleton size="sm" />;
   }
 
   if (history.length === 0) {

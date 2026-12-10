@@ -1,4 +1,5 @@
-import { Anchor, Badge, Group, Loader, Paper, Stack, Text } from '@mantine/core';
+import { Anchor, Badge, Group, Paper, Stack, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconFile } from '@tabler/icons-react';
 import type { DocumentSourceInfo } from '@/shared/types';
 
@@ -19,7 +20,7 @@ export function DocumentCardModalSource({ source, loading }: DocumentCardModalSo
         Исходный счёт
       </Text>
       {loading ? (
-        <Loader size="sm" />
+        <LoadingSkeleton size="sm" />
       ) : source ? (
         <Stack gap="xs">
           <Group justify="space-between" wrap="wrap">

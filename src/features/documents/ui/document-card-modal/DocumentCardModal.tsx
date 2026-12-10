@@ -1,15 +1,5 @@
-import {
-  Alert,
-  Badge,
-  Center,
-  Group,
-  Loader,
-  Modal,
-  Stack,
-  Tabs,
-  Textarea,
-  Title,
-} from '@mantine/core';
+import { Alert, Badge, Center, Group, Modal, Stack, Tabs, Textarea, Title } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconFile, IconHistory, IconMessage, IconPaperclip } from '@tabler/icons-react';
 import { ConfirmModal } from '@/shared/components/ConfirmModal';
 import { DocumentCardModalActions } from './DocumentCardModalActions';
@@ -55,7 +45,7 @@ export function DocumentCardModal({
     return (
       <Modal opened={opened} onClose={onClose} title="Документ" size="xl">
         <Center py="xl">
-          <Loader />
+          <LoadingSkeleton />
         </Center>
       </Modal>
     );

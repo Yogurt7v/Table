@@ -1,15 +1,5 @@
-import {
-  ActionIcon,
-  Button,
-  Center,
-  Group,
-  Loader,
-  Paper,
-  Stack,
-  Text,
-  Textarea,
-  ThemeIcon,
-} from '@mantine/core';
+import { ActionIcon, Button, Center, Group, Paper, Stack, Text, Textarea, ThemeIcon } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconMessageCircle, IconTrash, IconUser } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import type { IDocumentComment } from '@/shared/types';
@@ -65,7 +55,7 @@ export function DocumentCardModalComments({
 
       {/* Список комментариев или пустое состояние */}
       {loading ? (
-        <Loader size="sm" />
+        <LoadingSkeleton size="sm" />
       ) : comments.length === 0 ? (
         <Center py="xl">
           <Stack align="center" gap="xs">

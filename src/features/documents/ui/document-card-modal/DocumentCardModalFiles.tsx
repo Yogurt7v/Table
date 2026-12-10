@@ -1,16 +1,5 @@
-import {
-  ActionIcon,
-  Anchor,
-  Badge,
-  Center,
-  Group,
-  Loader,
-  Paper,
-  Stack,
-  Text,
-  ThemeIcon,
-  Tooltip,
-} from '@mantine/core';
+import { ActionIcon, Anchor, Badge, Center, Group, Paper, Stack, Text, ThemeIcon, Tooltip } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconFile, IconPaperclip, IconTrash } from '@tabler/icons-react';
 import { getDocumentFileUrl } from '@/api/documents';
 import { FilesDropZone } from '@/shared/components/FilesDropZone';
@@ -60,7 +49,7 @@ export function DocumentCardModalFiles({
 
       {/* Список файлов или пустое состояние */}
       {loading ? (
-        <Loader size="sm" />
+        <LoadingSkeleton size="sm" />
       ) : files.length === 0 ? (
         <Center py="xl">
           <Stack align="center" gap="xs">
