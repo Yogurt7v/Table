@@ -31,6 +31,7 @@ export type UploadMailFilesVars = {
   mailId: string;
   mailType: MailType;
   files: File[];
+  onProgress?: (progress: { percent: number; remainingSeconds?: number }) => void;
 };
 
 /** Переменные создания связи между письмами одного типа/реестра. */

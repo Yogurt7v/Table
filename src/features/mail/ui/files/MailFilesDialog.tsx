@@ -54,6 +54,8 @@ export default function MailFilesDialog({
 }: MailFilesDialogProps) {
   const id = opened && mailId ? mailId : '';
   const [picked, setPicked] = useState<File[]>([]);
+  const [uploadProgress, setUploadProgress] = useState<number | undefined>(undefined);
+  const [uploadRemaining, setUploadRemaining] = useState<number | undefined>(undefined);
 
   const { data: files, isLoading } = useMailFiles(id, mailType);
   const upload = useUploadMailFiles(orgId);
@@ -74,8 +76,20 @@ export default function MailFilesDialog({
     if (!mailId || picked.length === 0) return;
     const batch = picked.slice(0, Math.max(0, MAX_FILES - existing.length));
     if (batch.length === 0) return;
+    // Кнопка заменяется прогресс-баром на время загрузки.
+    setUploadProgress(0);
+    setUploadRemaining(undefined);
     try {
-      await upload.mutateAsync({ mailId, mailType, files: batch });
+      await upload.mutateAsync({
+        mailId,
+        mailType,
+        files: batch,
+        onProgress: (progress) => {
+          setUploadProgress(progress.percent);
+          setUploadRemaining(progress.remainingSeconds);
+        },
+      });
+      setUploadProgress(100);
       setPicked([]);
       notifications.show({
         color: 'green',
@@ -83,6 +97,9 @@ export default function MailFilesDialog({
       });
     } catch {
       /* тост об ошибке показывает onError в useUploadMailFiles */
+    } finally {
+      setUploadProgress(undefined);
+      setUploadRemaining(undefined);
     }
   };
 
@@ -111,6 +128,8 @@ export default function MailFilesDialog({
       onPickedChange={setPicked}
       onUpload={handleUpload}
       uploading={upload.isPending}
+      uploadProgress={uploadProgress}
+      uploadRemainingSeconds={uploadRemaining}
       onDelete={handleDelete}
       deleting={remove.isPending}
       readOnlyNote="Просмотр вложений доступен, изменение — только тем, кто может редактировать письма."

@@ -179,18 +179,21 @@ describe('FilesDropZone — загрузка', () => {
     ]);
   });
 
-  it('во время загрузки выбор, очередь и кнопка заблокированы', () => {
+  it('во время загрузки выбор и очередь заблокированы, а кнопка заменена прогрессом', () => {
     renderWithProviders(
       <FilesDropZone
         files={[pdf('договор.pdf')]}
         onFilesChange={vi.fn()}
         onUpload={vi.fn()}
         uploading
+        uploadProgress={40}
       />,
     );
 
     expect(chooseButton()).toBeDisabled();
-    expect(uploadButton()).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /^Загрузить/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Загрузка файлов' })).toBeInTheDocument();
+    expect(screen.getByText('Загрузка… 40%')).toBeInTheDocument();
     expect(screen.getByLabelText('Убрать файл из списка')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Очистить' })).toBeDisabled();
     expect(fileInput()).toBeDisabled();

@@ -18,8 +18,17 @@ export function useOrgInvoiceFiles(orgId: string) {
 export function useCreateInvoiceFile(orgId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ invoiceId, file, name }: { invoiceId: string; file: File; name: string }) =>
-      createInvoiceFile(invoiceId, orgId, file, name),
+    mutationFn: ({
+      invoiceId,
+      file,
+      name,
+      onProgress,
+    }: {
+      invoiceId: string;
+      file: File;
+      name: string;
+      onProgress?: (progress: { percent: number; remainingSeconds?: number }) => void;
+    }) => createInvoiceFile(invoiceId, orgId, file, name, onProgress),
     onSuccess: (created, vars) => {
       createInvoiceHistoryRecord(vars.invoiceId, {
         type: 'file_added',

@@ -32,6 +32,10 @@ interface FilesDialogProps {
   /** Без обработчика кнопки «Загрузить» нет: файлы остаются в браузере. */
   onUpload?: () => void | Promise<void>;
   uploading?: boolean;
+  /** Прогресс загрузки 0-100 для индикации в зоне выбора. */
+  uploadProgress?: number;
+  /** Оставшееся время загрузки в секундах (оценка). */
+  uploadRemainingSeconds?: number;
   onDelete?: (file: FilesDialogFile) => void | Promise<void>;
   deleting?: boolean;
   hint?: string;
@@ -66,6 +70,8 @@ export function FilesDialog({
   onPickedChange,
   onUpload,
   uploading = false,
+  uploadProgress,
+  uploadRemainingSeconds,
   onDelete,
   deleting = false,
   hint,
@@ -205,6 +211,8 @@ export function FilesDialog({
             maxFiles={remaining}
             onUpload={onUpload}
             uploading={uploading}
+            uploadProgress={uploadProgress}
+            uploadRemainingSeconds={uploadRemainingSeconds}
           />
         </Stack>
       )}

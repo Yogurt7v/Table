@@ -154,7 +154,8 @@ export function useRestoreDeletedOutgoingMail(orgId: string) {
 /** Загружает вложения письма; инвалидирует файлы и оба реестра (фильтр `withFiles` применяется клиентски). */
 export function useUploadMailFiles(orgId: string) {
   return useMailMutation<UploadMailFilesVars, IMailFile[]>(
-    ({ mailId, mailType, files }) => uploadMailFiles(mailId, mailType, orgId, files),
+    ({ mailId, mailType, files, onProgress }) =>
+      uploadMailFiles(mailId, mailType, orgId, files, onProgress),
     'Не удалось загрузить вложения',
     (queryClient, { mailId, mailType }) => {
       queryClient.invalidateQueries({ queryKey: ['mailFiles', mailId, mailType] });

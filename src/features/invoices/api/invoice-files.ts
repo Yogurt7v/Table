@@ -2,6 +2,10 @@
 
 import { pb } from '@/api/client';
 import type { IInvoiceFile } from '@/shared/types';
+import {
+  uploadFormDataWithProgress,
+  type UploadProgress,
+} from '@/shared/utils/upload-with-progress';
 
 /** Возвращает все неудалённые файлы счетов организации. */
 export function getInvoiceFilesByOrg(orgId: string) {
@@ -20,12 +24,22 @@ export function getInvoiceFiles(invoiceId: string) {
 }
 
 /** Загружает файл и создаёт запись в коллекции файлов счёта. */
-export function createInvoiceFile(invoiceId: string, orgId: string, file: File, name: string) {
+export function createInvoiceFile(
+  invoiceId: string,
+  orgId: string,
+  file: File,
+  name: string,
+  onProgress?: (progress: UploadProgress) => void,
+) {
   const formData = new FormData();
   formData.append('invoice_id', invoiceId);
   formData.append('organization_id', orgId);
   formData.append('file', file);
   formData.append('name', name);
+  // С onProgress отдаём реальный прогресс отправки; без него — штатный SDK.
+  if (onProgress) {
+    return uploadFormDataWithProgress<IInvoiceFile>('invoice_files', formData, onProgress);
+  }
   return pb.collection('invoice_files').create<IInvoiceFile>(formData);
 }
 

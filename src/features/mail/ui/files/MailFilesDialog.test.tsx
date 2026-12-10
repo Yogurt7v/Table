@@ -343,7 +343,7 @@ describe('MailFilesDialog — лимит вложений', () => {
     expect(uploadButton()).toBeDisabled();
   });
 
-  it('идущая загрузка блокирует и выбор файлов, и кнопку загрузки', async () => {
+  it('идущая загрузка блокирует выбор файлов и заменяет кнопку прогрессом', async () => {
     const user = setupUser();
     const { rerender } = renderModal({ files: FIXTURE_FILES });
     await pickFiles(user, ['новый-1.pdf']);
@@ -352,7 +352,8 @@ describe('MailFilesDialog — лимит вложений', () => {
     rerender({ uploadPending: true });
 
     expect(chooseButton()).toBeDisabled();
-    expect(uploadButton()).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /^Загрузить/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Загрузка файлов' })).toBeInTheDocument();
   });
 });
 

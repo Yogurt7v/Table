@@ -2,6 +2,10 @@
 
 import { pb } from '@/api/client';
 import type { IMailFile, MailType } from '@/shared/types';
+import {
+  uploadFormDataWithProgress,
+  type UploadProgress,
+} from '@/shared/utils/upload-with-progress';
 import { MAIL_FILES_COLLECTION } from './constants.ts';
 import { currentActorId, currentActorName, qTag } from './shared.ts';
 
@@ -36,22 +40,44 @@ export async function uploadMailFiles(
   mailType: MailType,
   organizationId: string,
   files: File[],
+  onProgress?: (progress: UploadProgress) => void,
 ) {
   const actorId = currentActorId();
   const actorName = currentActorName();
-  return Promise.all(
-    files.map((file) => {
-      const formData = new FormData();
-      formData.append('mail_id', mailId);
-      formData.append('mail_type', mailType);
-      formData.append('organization_id', organizationId);
-      formData.append('file', file);
-      formData.append('name', file.name);
-      formData.append('created_by', actorId);
-      formData.append('created_by_name', actorName);
-      return pb.collection(MAIL_FILES_COLLECTION).create<IMailFile>(formData);
-    }),
-  );
+  const totalBytes = files.reduce((sum, file) => sum + file.size, 0) || 1;
+  let uploadedBytes = 0;
+  const result: IMailFile[] = [];
+
+  // Загружаем по одному, чтобы отдавать реальный прогресс по байтам.
+  for (const file of files) {
+    const formData = new FormData();
+    formData.append('mail_id', mailId);
+    formData.append('mail_type', mailType);
+    formData.append('organization_id', organizationId);
+    formData.append('file', file);
+    formData.append('name', file.name);
+    formData.append('created_by', actorId);
+    formData.append('created_by_name', actorName);
+
+    const created = await uploadFormDataWithProgress<IMailFile>(
+      MAIL_FILES_COLLECTION,
+      formData,
+      (progress) => {
+        const loaded = uploadedBytes + (file.size * progress.percent) / 100;
+        onProgress?.({
+          loaded,
+          total: totalBytes,
+          percent: Math.min(99, Math.round((loaded / totalBytes) * 100)),
+          remainingSeconds: progress.remainingSeconds,
+        });
+      },
+    );
+    uploadedBytes += file.size;
+    onProgress?.({ loaded: uploadedBytes, total: totalBytes, percent: Math.round((uploadedBytes / totalBytes) * 100) });
+    result.push(created);
+  }
+
+  return result;
 }
 
 /** Удаляет запись вложения письма. */

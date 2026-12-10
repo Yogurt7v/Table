@@ -14,6 +14,7 @@ export interface DocumentCardModalFilesProps {
   canDeleteFile: (file: IDocumentFile) => boolean;
   selectedFiles: File[];
   uploading: boolean;
+  uploadProgress?: number;
   onFilesChange: (files: File[]) => void;
   onRequestDelete: (file: IDocumentFile) => void;
   onUpload: () => void;
@@ -31,6 +32,7 @@ export function DocumentCardModalFiles({
   canDeleteFile,
   selectedFiles,
   uploading,
+  uploadProgress,
   onFilesChange,
   onRequestDelete,
   onUpload,
@@ -44,6 +46,7 @@ export function DocumentCardModalFiles({
           onFilesChange={onFilesChange}
           onUpload={onUpload}
           uploading={uploading}
+          uploadProgress={uploadProgress}
         />
       )}
 

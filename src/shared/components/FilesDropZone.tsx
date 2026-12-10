@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActionIcon, Button, Group, Paper, Stack, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Group, Paper, Progress, Stack, Text, Tooltip } from '@mantine/core';
 import {
   IconCloudUpload,
   IconFile,
@@ -24,8 +24,12 @@ export interface FilesDropZoneProps {
   onUpload?: (files: File[]) => void;
   /** Блокирует выбор и очередь (например, пока отправляется форма). */
   disabled?: boolean;
-  /** Идёт загрузка: блокирует выбор, очередь и кнопку. */
+  /** Идёт загрузка: блокирует выбор и очередь, заменяет кнопку прогрессом. */
   uploading?: boolean;
+  /** Прогресс загрузки 0-100; без значения показывается анимированный индикатор. */
+  uploadProgress?: number;
+  /** Оставшееся время загрузки в секундах (оценка). */
+  uploadRemainingSeconds?: number;
   /** Пояснение над зоной, например о том, когда файлы будут загружены. */
   hint?: string;
 }
@@ -33,6 +37,13 @@ export interface FilesDropZoneProps {
 function extensionOf(name: string): string {
   const dot = name.lastIndexOf('.');
   return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
+}
+
+function formatRemaining(seconds: number): string {
+  if (seconds < 60) return `${Math.max(1, Math.round(seconds))} с`;
+  const minutes = Math.floor(seconds / 60);
+  const rest = Math.round(seconds % 60);
+  return rest > 0 ? `${minutes} мин ${rest} с` : `${minutes} мин`;
 }
 
 function formatBytes(bytes: number): string {
@@ -67,6 +78,8 @@ export function FilesDropZone({
   onUpload,
   disabled = false,
   uploading = false,
+  uploadProgress,
+  uploadRemainingSeconds,
   hint,
 }: FilesDropZoneProps) {
   const [dragging, setDragging] = useState(false);
@@ -247,18 +260,34 @@ export function FilesDropZone({
         </Stack>
       )}
 
-      {/* ── Кнопка загрузки (только когда родитель умеет грузить) ─ */}
-      {onUpload && (
-        <Button
-          leftSection={<IconUpload size={14} />}
-          disabled={uploadDisabled}
-          loading={uploading}
-          onClick={() => onUpload(files)}
-          fullWidth
-        >
-          {files.length > 0 ? `Загрузить (${files.length})` : 'Загрузить'}
-        </Button>
-      )}
+      {/* ── Кнопка загрузки / прогресс загрузки ───────────────── */}
+      {onUpload &&
+        (uploading ? (
+          <Stack gap={4}>
+            <Progress
+              value={uploadProgress ?? 100}
+              size="lg"
+              radius="sm"
+              animated
+              striped
+              aria-label="Загрузка файлов"
+            />
+            <Text size="xs" c="dimmed" ta="center">
+              {uploadProgress != null
+                ? `Загрузка… ${uploadProgress}%${uploadRemainingSeconds != null && uploadRemainingSeconds > 0 ? ` · осталось ~${formatRemaining(uploadRemainingSeconds)}` : ''}`
+                : 'Загрузка файлов…'}
+            </Text>
+          </Stack>
+        ) : (
+          <Button
+            leftSection={<IconUpload size={14} />}
+            disabled={uploadDisabled}
+            onClick={() => onUpload(files)}
+            fullWidth
+          >
+            {files.length > 0 ? `Загрузить (${files.length})` : 'Загрузить'}
+          </Button>
+        ))}
     </Stack>
   );
 }

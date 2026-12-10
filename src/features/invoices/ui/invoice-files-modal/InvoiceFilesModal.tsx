@@ -34,6 +34,8 @@ export function InvoiceFilesModal({
   onClose,
 }: InvoiceFilesModalProps) {
   const [picked, setPicked] = useState<File[]>([]);
+  const [uploadProgress, setUploadProgress] = useState<number | undefined>(undefined);
+  const [uploadRemaining, setUploadRemaining] = useState<number | undefined>(undefined);
 
   const { data: files, isLoading } = useQuery({
     queryKey: ['invoice_files_detail', invoiceId],
@@ -56,14 +58,41 @@ export function InvoiceFilesModal({
     const batch = picked.slice(0, remaining);
     if (batch.length === 0) return;
 
-    // Часть файлов может не загрузиться: убираем из очереди только загруженные.
-    const results = await Promise.allSettled(
-      batch.map((file) => createFile.mutateAsync({ invoiceId, file, name: file.name })),
-    );
+    // Реальный прогресс: байты текущего файла + уже загруженные файлы.
+    const totalBytes = batch.reduce((sum, file) => sum + file.size, 0) || 1;
+    let uploadedBytes = 0;
+    setUploadProgress(0);
+    setUploadRemaining(undefined);
+
+    const results: PromiseSettledResult<unknown>[] = [];
+    for (const file of batch) {
+      try {
+        const value = await createFile.mutateAsync({
+          invoiceId,
+          file,
+          name: file.name,
+          onProgress: (progress) => {
+            const loaded = uploadedBytes + (file.size * progress.percent) / 100;
+            setUploadProgress(Math.min(99, Math.round((loaded / totalBytes) * 100)));
+            setUploadRemaining(progress.remainingSeconds);
+          },
+        });
+        uploadedBytes += file.size;
+        setUploadProgress(Math.round((uploadedBytes / totalBytes) * 100));
+        results.push({ status: 'fulfilled', value });
+      } catch (reason) {
+        uploadedBytes += file.size;
+        setUploadProgress(Math.round((uploadedBytes / totalBytes) * 100));
+        results.push({ status: 'rejected', reason });
+      }
+    }
+
     const loadedIndexes = results.flatMap((result, index) =>
       result.status === 'fulfilled' ? [index] : [],
     );
     setPicked((prev) => prev.filter((_, index) => !loadedIndexes.includes(index)));
+    setUploadProgress(undefined);
+    setUploadRemaining(undefined);
 
     if (loadedIndexes.length === batch.length) {
       notifications.show({
@@ -103,6 +132,8 @@ export function InvoiceFilesModal({
       onPickedChange={setPicked}
       onUpload={handleUpload}
       uploading={createFile.isPending}
+      uploadProgress={uploadProgress}
+      uploadRemainingSeconds={uploadRemaining}
       onDelete={handleDelete}
       deleting={deleteFile.isPending}
       emptyText="Файлов нет"
