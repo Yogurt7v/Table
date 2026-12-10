@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
-import { Box, Group, Loader, Modal, Stack, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import {
+  Box,
+  Group,
+  Modal,
+  Stack,
+  Text,
+} from '@mantine/core';
 import {
   IconLink,
   IconLinkOff,
@@ -106,7 +113,7 @@ export function MailHistoryModal({
 
   return (
     <Modal opened={opened} onClose={onClose} title={`История: ${mailLabel}`} size="lg">
-      {isLoading && <Loader size="sm" />}
+      {isLoading && <LoadingSkeleton size="sm" />}
 
       {!isLoading && query.isError && (
         <Text c="red" size="sm">

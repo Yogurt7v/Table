@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Loader, Modal, Stack, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import {
+  Modal,
+  Stack,
+  Text,
+} from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import {
   DndContext,
@@ -169,7 +174,7 @@ export function MailThreadBuilder({
         }
         size="xl"
       >
-        {isLoading && <Loader size="sm" />}
+        {isLoading && <LoadingSkeleton size="sm" />}
 
         {!isLoading && isError && (
           <Text c="red" size="sm">

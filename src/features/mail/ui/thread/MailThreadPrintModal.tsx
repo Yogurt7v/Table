@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Button, Group, Loader, Modal, ScrollArea, Stack, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import {
+  Button,
+  Group,
+  Modal,
+  ScrollArea,
+  Stack,
+  Text,
+} from '@mantine/core';
 import { IconPrinter } from '@tabler/icons-react';
 import { useOrgMailFiles } from '@/features/mail/hooks/useOrgMailFiles';
 import {
@@ -123,7 +131,7 @@ export function MailThreadPrintModal({
           </Group>
 
           {/* Загрузка, ошибка и отсутствие писем */}
-          {isLoading && <Loader size="sm" />}
+          {isLoading && <LoadingSkeleton size="sm" />}
 
           {!isLoading && isError && (
             <Text size="sm" c="red">

@@ -1,4 +1,5 @@
-import { Box, Loader, Text } from '@mantine/core';
+import { Box, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconMailOff } from '@tabler/icons-react';
 import { MailFiltersReset } from '@/features/mail/ui/filters/MailFilters';
 
@@ -26,7 +27,7 @@ export function MailTableEmptyState({
       {loading ? (
         <>
           {/* Идёт загрузка писем */}
-          <Loader size="sm" />
+          <LoadingSkeleton size="sm" />
           <Text c="dimmed" mt="xs">
             Загрузка писем…
           </Text>

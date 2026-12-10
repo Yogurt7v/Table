@@ -1,16 +1,5 @@
-import {
-  Alert,
-  Box,
-  Button,
-  Center,
-  Divider,
-  Drawer,
-  Group,
-  Loader,
-  ScrollArea,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { Alert, Box, Button, Center, Divider, Drawer, Group, ScrollArea, Stack, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { Calendar } from '@mantine/dates';
 import { IconAlertCircle } from '@tabler/icons-react';
 import dayjs from 'dayjs';
@@ -107,7 +96,7 @@ export function NotificationsBellDrawer({ model }: { model: NotificationsBellMod
         {/* Состояния списка: загрузка, пусто (без баннера ошибки) или карточки */}
         {listLoading ? (
           <Center h={120}>
-            <Loader />
+            <LoadingSkeleton />
           </Center>
         ) : usedNotifications.length === 0 ? (
           error ? null : (

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Loader, Modal, Paper, Stack, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import { Modal, Paper, Stack, Text } from '@mantine/core';
 import { getDeletedIncomingMailHistory, getDeletedOutgoingMailHistory } from '@/api/mail';
 import type { IDeletedMailHistory, MailType } from '@/shared/types';
 import { formatMailTimestamp } from '@/features/mail/model/mail-date';
@@ -39,7 +40,7 @@ export function DeletedMailHistoryModal({
 
   return (
     <Modal opened onClose={onClose} title={`История архива: ${mailLabel}`} size="lg">
-      {query.isLoading && <Loader size="sm" />}
+      {query.isLoading && <LoadingSkeleton size="sm" />}
       {!query.isLoading && entries.length === 0 && <Text c="dimmed">Записей нет</Text>}
       {!query.isLoading && entries.length > 0 && (
         <Stack gap="xs">

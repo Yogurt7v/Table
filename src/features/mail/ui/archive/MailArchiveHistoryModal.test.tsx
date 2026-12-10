@@ -70,7 +70,7 @@ describe('DeletedMailHistoryModal', () => {
       />,
     );
 
-    expect(document.querySelector('.mantine-Loader-root')).toBeInTheDocument();
+    expect(document.querySelector('.mantine-Skeleton-root')).toBeInTheDocument();
     expect(screen.queryByText('Записей нет')).not.toBeInTheDocument();
 
     resolve([]);

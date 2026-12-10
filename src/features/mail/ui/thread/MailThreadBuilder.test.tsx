@@ -959,7 +959,7 @@ describe('MailThreadBuilder — состояние окна', () => {
     state.thread = { ...buildThreadData({ relations: [] }), isLoading: true };
     renderBuilder();
 
-    // Loader из Mantine в jsdom не рендерит .mantine-Loader-root,
+    // Loader из Mantine в jsdom не рендерит .mantine-Skeleton-root,
     // поэтому проверяем главное: сообщение «Переписка не выстроена» не показывается.
     expect(screen.queryByText('Переписка не выстроена')).not.toBeInTheDocument();
   });

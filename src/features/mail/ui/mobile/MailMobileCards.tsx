@@ -1,4 +1,13 @@
-import { ActionIcon, Box, Group, Loader, Paper, Stack, Text, Tooltip } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import {
+  ActionIcon,
+  Box,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  Tooltip,
+} from '@mantine/core';
 import { IconLink } from '@tabler/icons-react';
 import type { MailType } from '@/shared/types';
 import { MailActionsMenu } from '../actions/MailActionsMenu';
@@ -216,7 +225,7 @@ export function MailMobileCards({
         <Box ta="center" py="xl">
           {loading ? (
             <>
-              <Loader size="sm" />
+              <LoadingSkeleton size="sm" />
               <Text c="dimmed" mt="xs">
                 Загрузка писем…
               </Text>

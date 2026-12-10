@@ -248,7 +248,7 @@ function iconNames(): string[] {
   });
 }
 
-const loader = () => modal().querySelector('.mantine-Loader-root');
+const loader = () => modal().querySelector('.mantine-Skeleton-root');
 
 /** Единственная кнопка внутри модалки — крестик в шапке. */
 function closeButton(): HTMLElement {
