@@ -1,4 +1,5 @@
-import { Center, Container, Loader } from '@mantine/core';
+import { Center, Container } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { useOrg } from '@/shared/context/OrgContext';
 import { useMailPermissions } from '@/shared/hooks/useMailPermissions';
 import { useOrganizationUsers } from '@/features/admin/hooks/useOrganizationUsers';
@@ -27,7 +28,7 @@ export function MailPage() {
     if (organizationsLoading || orgUsersLoading)
       return (
         <Center py="xl">
-          <Loader />
+          <LoadingSkeleton />
         </Center>
       );
     return null;

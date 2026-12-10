@@ -1,9 +1,9 @@
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import {
   ActionIcon,
   Center,
   Container,
   Group,
-  Loader,
   Stack,
   Text,
   ThemeIcon,
@@ -34,7 +34,7 @@ export function DocsPage() {
     if (page.organizationsLoading) {
       return (
         <Container py="xl">
-          <Loader />
+          <LoadingSkeleton />
         </Container>
       );
     }
@@ -173,7 +173,7 @@ export function DocsPage() {
 
         {/* Таблица документов по объектам или загрузка */}
         {page.isLoading ? (
-          <Loader />
+          <LoadingSkeleton />
         ) : (
           <DocumentsTable
             groups={page.groups}

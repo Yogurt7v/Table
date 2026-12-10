@@ -1,4 +1,5 @@
-import { Container, Stack, Loader, Paper, Text, Button, Center, ThemeIcon } from '@mantine/core';
+import { Container, Stack, Paper, Text, Button, Center, ThemeIcon } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import dayjs from 'dayjs';
 import { useOrg } from '@/shared/context/OrgContext';
 import { useAuth } from '@/shared/context/AuthContext';
@@ -27,7 +28,7 @@ export function MainPage() {
     if (organizationsLoading)
       return (
         <Center py="xl">
-          <Loader />
+          <LoadingSkeleton />
         </Center>
       );
     return (

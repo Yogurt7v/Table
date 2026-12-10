@@ -66,19 +66,19 @@ describe('MailPage', () => {
   it('показывает Loader при загрузке организаций', () => {
     setup({ currentOrgId: null, organizationsLoading: true });
     // У Mantine Loader нет роли status — проверяем по классу
-    expect(document.querySelector('.mantine-Loader-root')).not.toBeNull();
+    expect(document.querySelector('.mantine-Skeleton-root')).not.toBeNull();
   });
 
   it('показывает Loader при загрузке списка пользователей организации', () => {
     setup({ canView: false, orgUsersLoading: true });
-    expect(document.querySelector('.mantine-Loader-root')).not.toBeNull();
+    expect(document.querySelector('.mantine-Skeleton-root')).not.toBeNull();
   });
 
   it('возвращает null при отсутствии прав', () => {
     setup({ canView: false });
     // MantineProvider вставляет <style> в контейнер, поэтому проверяем отсутствие контента
     expect(screen.queryByTestId('mail-section')).not.toBeInTheDocument();
-    expect(document.querySelector('.mantine-Loader-root')).toBeNull();
+    expect(document.querySelector('.mantine-Skeleton-root')).toBeNull();
   });
 
   it('рендерит MailSection при наличии прав', () => {

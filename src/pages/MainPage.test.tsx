@@ -82,7 +82,7 @@ describe('MainPage', () => {
   it('показывает Loader при загрузке организаций', () => {
     setup({ currentOrgId: null, organizationsLoading: true });
     // У Mantine Loader нет роли status — проверяем по классу
-    expect(document.querySelector('.mantine-Loader-root')).not.toBeNull();
+    expect(document.querySelector('.mantine-Skeleton-root')).not.toBeNull();
   });
 
   it('показывает сообщение об отсутствии организаций', () => {
