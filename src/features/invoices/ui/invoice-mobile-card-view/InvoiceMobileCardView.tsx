@@ -23,6 +23,7 @@ export function InvoiceMobileCardView({
   draftForm,
   counterpartyResults,
   onDraftChange,
+  onOpenDraftFiles,
   onDraftSave,
   onDraftCancel,
   onClearPaymentMark,
@@ -80,7 +81,7 @@ export function InvoiceMobileCardView({
           draftErrors={draftErrors}
           draftCardRef={draftCardRef}
           counterpartyResults={counterpartyResults}
-          onDraftChange={onDraftChange}
+          onOpenDraftFiles={onOpenDraftFiles}
           onFieldChange={handleDraftChange}
           onFieldKeyDown={handleDraftKeyDown}
           onSave={handleDraftSaveClick}

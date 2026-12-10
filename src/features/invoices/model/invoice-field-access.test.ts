@@ -169,6 +169,6 @@ describe('isDraftDirty', () => {
 
   it('attached file makes it dirty', () => {
     const file = new File(['x'], 'scan.pdf');
-    expect(isDraftDirty({ ...createEmptyDraft(), file })).toBe(true);
+    expect(isDraftDirty({ ...createEmptyDraft(), files: [file] })).toBe(true);
   });
 });

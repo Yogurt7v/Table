@@ -48,6 +48,7 @@ export interface GroupedInvoiceTableColumnRenderersParams {
   onClearPaymentMark?: (markId: string) => void;
   onApproveMark?: (markId: string) => void;
   onDraftChange?: (field: keyof DraftInvoiceForm, value: unknown) => void;
+  onOpenDraftFiles?: () => void;
   handleDraftChange: (field: keyof DraftInvoiceForm, value: unknown) => void;
   handleDraftKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   setAmountDisplay: Dispatch<SetStateAction<string>>;

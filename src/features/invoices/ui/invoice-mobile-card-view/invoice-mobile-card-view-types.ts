@@ -28,6 +28,7 @@ export interface InvoiceMobileCardViewProps {
   draftForm?: DraftInvoiceForm;
   counterpartyResults?: string[];
   onDraftChange?: (field: keyof DraftInvoiceForm, value: unknown) => void;
+  onOpenDraftFiles?: () => void;
   onDraftSave?: () => void;
   onDraftCancel?: () => void;
   onMarkForPayment?: (invoice: IInvoice) => void;

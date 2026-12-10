@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/mocks/test-utils';
 import { GroupedInvoiceTable } from './GroupedInvoiceTable';
+import { createEmptyDraft } from '@/features/invoices/model/invoice-field-access';
 import type { IInvoice, IInvoiceFile } from '@/shared/types';
 
 const invoice: IInvoice = {
@@ -81,6 +82,16 @@ describe('GroupedInvoiceTable', () => {
     renderTable({ invoices: [] });
 
     expect(screen.getByText('Нет счетов на эту дату')).toBeInTheDocument();
+  });
+
+  it('opens the attachments dialog from the draft file button', async () => {
+    const onOpenDraftFiles = vi.fn();
+    const user = userEvent.setup();
+    renderTable({ isDraftOpen: true, draftForm: createEmptyDraft(), onOpenDraftFiles });
+
+    await user.click(screen.getAllByLabelText('Прикрепить файл')[0]!);
+
+    expect(onOpenDraftFiles).toHaveBeenCalledTimes(1);
   });
 
   describe('удаление счёта на мобильных карточках', () => {

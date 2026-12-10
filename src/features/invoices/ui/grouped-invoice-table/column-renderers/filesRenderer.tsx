@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, FileButton, Stack, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Anchor, Stack, Text, Tooltip } from '@mantine/core';
 import { IconPaperclip } from '@tabler/icons-react';
 import { getInvoiceFileUrl } from '@/api/collections';
 import { shortenFileName } from '@/shared/utils/shorten-file-name';
@@ -8,12 +8,13 @@ import type { GroupedInvoiceTableColumnRenderersParams, InvoiceColumnRenderer } 
 export function createFilesColumnRenderer(
   params: Pick<
     GroupedInvoiceTableColumnRenderersParams,
-    'filesByInvoice' | 'draftForm' | 'onDraftChange'
+    'filesByInvoice' | 'draftForm' | 'onOpenDraftFiles'
   >,
 ): InvoiceColumnRenderer {
-  const { filesByInvoice, draftForm, onDraftChange } = params;
+  const { filesByInvoice, draftForm, onOpenDraftFiles } = params;
+  const pickedCount = draftForm?.files.length ?? 0;
 
-  // Рендерер колонки «Файлы»: вложения + кнопка прикрепления в черновике
+  // Рендерер колонки «Файлы»: вложения + кнопка открытия диалога в черновике
   return {
     width: 40,
     header: 'Файлы',
@@ -43,20 +44,17 @@ export function createFilesColumnRenderer(
       );
     },
     renderDraft: () => (
-      <FileButton onChange={(v) => onDraftChange?.('file', v)}>
-        {(props) => (
-          <Tooltip label={draftForm?.file?.name ?? 'Прикрепить файл'}>
-            <ActionIcon
-              {...props}
-              variant={draftForm?.file ? 'light' : 'subtle'}
-              color={draftForm?.file ? 'blue' : 'gray'}
-              size="sm"
-            >
-              <IconPaperclip size={16} />
-            </ActionIcon>
-          </Tooltip>
-        )}
-      </FileButton>
+      <Tooltip label={pickedCount > 0 ? `Файлов в черновике: ${pickedCount}` : 'Прикрепить файл'}>
+        <ActionIcon
+          variant={pickedCount > 0 ? 'light' : 'subtle'}
+          color={pickedCount > 0 ? 'blue' : 'gray'}
+          size="sm"
+          aria-label="Прикрепить файл"
+          onClick={() => onOpenDraftFiles?.()}
+        >
+          <IconPaperclip size={16} />
+        </ActionIcon>
+      </Tooltip>
     ),
   };
 }

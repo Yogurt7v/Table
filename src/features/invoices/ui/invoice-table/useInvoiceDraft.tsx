@@ -117,18 +117,19 @@ export function useInvoiceDraft({
       notifications.show({ color: 'red', message: 'Не удалось создать счёт' });
       return;
     }
-    if (form.file && created?.id) {
-      try {
-        await createInvoiceFile.mutateAsync({
-          invoiceId: created.id,
-          file: form.file,
-          name: form.file.name,
-        });
-      } catch {
+    // Файлы черновика живут только в браузере: загружаем их после создания счёта.
+    const createdId = created?.id;
+    if (form.files.length > 0 && createdId) {
+      const results = await Promise.allSettled(
+        form.files.map((file) =>
+          createInvoiceFile.mutateAsync({ invoiceId: createdId, file, name: file.name }),
+        ),
+      );
+      if (results.some((result) => result.status === 'rejected')) {
         notifications.show({
           color: 'yellow',
           title: 'Счёт добавлен',
-          message: 'Файл не загрузился — прикрепите его через меню «Файлы»',
+          message: 'Часть файлов не загрузилась — прикрепите их через меню «Файлы»',
           autoClose: 10000,
         });
       }

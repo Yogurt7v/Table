@@ -5,7 +5,6 @@ import {
   Autocomplete,
   Badge,
   Button,
-  FileButton,
   Group,
   NumberInput,
   Paper,
@@ -26,7 +25,7 @@ interface InvoiceMobileCardDraftProps {
   draftErrors: DraftFieldErrors;
   draftCardRef: Ref<HTMLDivElement>;
   counterpartyResults?: string[];
-  onDraftChange?: (field: keyof DraftInvoiceForm, value: unknown) => void;
+  onOpenDraftFiles?: () => void;
   onFieldChange: (field: keyof DraftInvoiceForm, value: unknown) => void;
   onFieldKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
   onSave: () => void;
@@ -45,7 +44,7 @@ export function InvoiceMobileCardDraft({
   draftErrors,
   draftCardRef,
   counterpartyResults,
-  onDraftChange,
+  onOpenDraftFiles,
   onFieldChange,
   onFieldKeyDown,
   onSave,
@@ -131,24 +130,27 @@ export function InvoiceMobileCardDraft({
             placeholder="Комментарий"
           />
           <Group gap={4}>
-            {/* Вложение черновика: выбор файла отдельно от валидируемых полей */}
-            <FileButton onChange={(v) => onDraftChange?.('file', v)}>
-              {(props) => (
-                <Tooltip label={draftForm.file?.name ?? 'Прикрепить файл'}>
-                  <ActionIcon
-                    {...props}
-                    variant={draftForm.file ? 'light' : 'subtle'}
-                    color={draftForm.file ? 'blue' : 'gray'}
-                    size="sm"
-                  >
-                    <IconPaperclip size={16} />
-                  </ActionIcon>
-                </Tooltip>
-              )}
-            </FileButton>
-            {draftForm.file && (
+            {/* Вложения черновика: диалог с очередью файлов до создания счёта */}
+            <Tooltip
+              label={
+                draftForm.files.length > 0
+                  ? `Файлов в черновике: ${draftForm.files.length}`
+                  : 'Прикрепить файл'
+              }
+            >
+              <ActionIcon
+                variant={draftForm.files.length > 0 ? 'light' : 'subtle'}
+                color={draftForm.files.length > 0 ? 'blue' : 'gray'}
+                size="sm"
+                aria-label="Прикрепить файл"
+                onClick={onOpenDraftFiles}
+              >
+                <IconPaperclip size={16} />
+              </ActionIcon>
+            </Tooltip>
+            {draftForm.files.length > 0 && (
               <Text size="xs" c="dimmed" lineClamp={1}>
-                {draftForm.file.name}
+                {draftForm.files.map((file) => file.name).join(', ')}
               </Text>
             )}
           </Group>

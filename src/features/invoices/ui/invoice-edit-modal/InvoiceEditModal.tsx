@@ -84,7 +84,7 @@ export function InvoiceEditModal({
           paid_date: invoice.paid_date ?? '',
           comment: invoice.comment ?? '',
           initiator: invoice.created_by ?? '',
-          file: null,
+          files: [],
         };
       } else {
         next = createEmptyDraft();

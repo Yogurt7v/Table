@@ -22,6 +22,7 @@ interface GroupedInvoiceTableProps {
   draftForm?: DraftInvoiceForm;
   counterpartyResults?: string[];
   onDraftChange?: (field: keyof DraftInvoiceForm, value: unknown) => void;
+  onOpenDraftFiles?: () => void;
   onDraftSave?: () => void;
   onDraftCancel?: () => void;
   onEdit: (invoice: IInvoice) => void;
@@ -81,6 +82,7 @@ export function GroupedInvoiceTable({
   draftForm,
   counterpartyResults,
   onDraftChange,
+  onOpenDraftFiles,
   onDraftSave,
   onDraftCancel,
   onEdit,
@@ -217,6 +219,7 @@ export function GroupedInvoiceTable({
     onClearPaymentMark,
     onApproveMark,
     onDraftChange,
+    onOpenDraftFiles,
     handleDraftChange,
     handleDraftKeyDown,
     setAmountDisplay,
@@ -251,6 +254,7 @@ export function GroupedInvoiceTable({
         draftForm={draftForm}
         counterpartyResults={counterpartyResults}
         onDraftChange={onDraftChange}
+        onOpenDraftFiles={onOpenDraftFiles}
         onDraftSave={onDraftSave}
         onDraftCancel={onDraftCancel}
         onMarkForPayment={onMarkForPayment}

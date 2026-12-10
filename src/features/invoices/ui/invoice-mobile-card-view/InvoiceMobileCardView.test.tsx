@@ -1,7 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/mocks/test-utils';
 import { InvoiceMobileCardView } from './InvoiceMobileCardView';
+import { createEmptyDraft } from '@/features/invoices/model/invoice-field-access';
 import type { IInvoice } from '@/shared/types';
 
 const invoice: IInvoice = {
@@ -68,5 +70,15 @@ describe('InvoiceMobileCardView', () => {
     renderCard({ onDelete: vi.fn() });
 
     expect(screen.getByLabelText('Удалить счёт')).toBeInTheDocument();
+  });
+
+  it('кнопка «Прикрепить файл» в черновике открывает диалог вложений', async () => {
+    const onOpenDraftFiles = vi.fn();
+    const user = userEvent.setup();
+    renderCard({ isDraftOpen: true, draftForm: createEmptyDraft(), onOpenDraftFiles });
+
+    await user.click(screen.getByLabelText('Прикрепить файл'));
+
+    expect(onOpenDraftFiles).toHaveBeenCalledOnce();
   });
 });

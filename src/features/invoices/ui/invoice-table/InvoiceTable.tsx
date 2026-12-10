@@ -25,6 +25,7 @@ import { InvoiceHistoryModal } from '../invoice-history-modal/InvoiceHistoryModa
 import { InvoiceMoveModal } from '../invoice-move-modal/InvoiceMoveModal';
 import { InvoiceEditModal } from '../invoice-edit-modal/InvoiceEditModal';
 import { InvoiceFilesModal } from '../invoice-files-modal/InvoiceFilesModal';
+import { InvoiceDraftFilesDialog } from '../invoice-files-modal/InvoiceDraftFilesDialog';
 import { buildInvoiceDelta } from '@/features/invoices/utils/build-invoice-delta';
 
 interface InvoiceTableProps {
@@ -106,6 +107,11 @@ export function InvoiceTable({
     reorderCounterparties.mutate({ objectId, counterpartyOrder: merged });
   };
 
+  const closeDraft = () => {
+    setDraftFilesOpen(false);
+    onCancelDraft();
+  };
+
   const {
     draftForm,
     duplicateInvoices,
@@ -122,7 +128,7 @@ export function InvoiceTable({
     objectId,
     date,
     isDraftOpen,
-    onDraftCancel: onCancelDraft,
+    onDraftCancel: closeDraft,
     onOpenDraft,
   });
 
@@ -151,6 +157,7 @@ export function InvoiceTable({
   const [moveInvoiceTarget, setMoveInvoiceTarget] = useState<IInvoice | null>(null);
   const [editInvoice, setEditInvoice] = useState<IInvoice | null>(null);
   const [filesInvoice, setFilesInvoice] = useState<IInvoice | null>(null);
+  const [draftFilesOpen, setDraftFilesOpen] = useState(false);
 
   /**
    * Строка-копия частичной оплаты (`abc123__p0`) — это не отдельный счёт: правится
@@ -235,8 +242,9 @@ export function InvoiceTable({
         onDraftChange={(field, value) =>
           patchDraft({ [field]: value } as Partial<DraftInvoiceForm>)
         }
+        onOpenDraftFiles={() => setDraftFilesOpen(true)}
         onDraftSave={handleSaveDraft}
-        onDraftCancel={onCancelDraft}
+        onDraftCancel={closeDraft}
         highlightedIds={highlightedIds}
         onEdit={handleOpenEdit}
         onCopy={handleCopy}
@@ -350,6 +358,12 @@ export function InvoiceTable({
         onSave={handleEditInvoice}
         loading={updateInvoice.isPending}
         onClose={() => setEditInvoice(null)}
+      />
+      <InvoiceDraftFilesDialog
+        opened={draftFilesOpen}
+        files={draftForm.files}
+        onChange={(files) => patchDraft({ files })}
+        onClose={() => setDraftFilesOpen(false)}
       />
       <InvoiceFilesModal
         opened={!!filesInvoice}
