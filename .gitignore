@@ -10,6 +10,7 @@ AGENTS.md
 CHANGELOG.md
 node_modules
 dist
+dev-dist
 dist-ssr
 builds/
 coverage/
