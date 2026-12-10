@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
+      // vite-plugin-pwa создаёт виртуальный модуль только при сборке; в Vitest его нет.
+      'virtual:pwa-register/react': path.resolve(__dirname, 'src/test-mocks/pwa-register.ts'),
     },
   },
   test: {
