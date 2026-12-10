@@ -42,7 +42,7 @@ describe('InvoiceFilesModal', () => {
       />,
     );
 
-    expect(screen.getByText('Выбрать файл')).toBeInTheDocument();
+    expect(screen.getByText('Выбрать файлы')).toBeInTheDocument();
     expect(screen.getByText('Загрузить')).toBeInTheDocument();
   });
 });
