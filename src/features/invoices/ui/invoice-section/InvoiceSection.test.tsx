@@ -246,7 +246,7 @@ describe('InvoiceSection', () => {
       renderSection();
 
       await waitFor(() => {
-        expect(document.querySelector('.mantine-Loader-root')).toBeInTheDocument();
+        expect(document.querySelector('.mantine-Skeleton-root')).toBeInTheDocument();
       });
       expect(screen.queryByLabelText('Настройка колонок')).not.toBeInTheDocument();
       expect(screen.queryByText('Нет счетов на эту дату')).not.toBeInTheDocument();

@@ -1,4 +1,5 @@
-import { Loader, Modal, Text } from '@mantine/core';
+import { Modal, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { InvoiceHistoryTimeline } from './InvoiceHistoryTimeline';
 import { useInvoiceHistory } from './useInvoiceHistory';
 import type { InvoiceHistoryModalProps } from './invoice-history-modal-types';
@@ -29,7 +30,7 @@ export function InvoiceHistoryModal({
       title={`История: ${invoiceLabel}${isCopyInvoice ? ' · остаток' : ''}`}
       size="lg"
     >
-      {isLoading && <Loader size="sm" />}
+      {isLoading && <LoadingSkeleton size="sm" />}
 
       {!isLoading && isError && (
         <Text c="red" size="sm">

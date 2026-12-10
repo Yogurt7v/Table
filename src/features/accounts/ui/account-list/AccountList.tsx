@@ -1,10 +1,10 @@
 import { useState, useRef } from 'react';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import {
   Box,
   Paper,
   Title,
   Table,
-  Loader,
   Text,
   Group,
   TextInput,
@@ -114,7 +114,7 @@ export function AccountList({ accounts, loading, date }: AccountListProps) {
           </UnstyledButton>
           <Collapse in={!collapsed} id="account-list-desktop">
             {loading ? (
-              <Loader size="sm" />
+              <LoadingSkeleton size="sm" />
             ) : (
               <Table highlightOnHover>
                 <Table.Thead>

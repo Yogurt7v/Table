@@ -1,4 +1,5 @@
-import { Affix, Center, Loader, Paper, Skeleton, Stack, Text } from '@mantine/core';
+import { Affix, Center, Paper, Skeleton, Stack, Text } from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import dayjs from 'dayjs';
 import { CollapsedObjectsProvider } from '@/shared/context/CollapsedObjectsContext';
 import { useInvoiceNavigation } from '@/shared/context/InvoiceNavigationContext';
@@ -62,7 +63,7 @@ export function InvoiceSection({
     return (
       <Paper withBorder p="xl">
         <Center py="xl">
-          <Loader />
+          <LoadingSkeleton />
         </Center>
       </Paper>
     );
