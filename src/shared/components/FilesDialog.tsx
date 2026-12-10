@@ -1,15 +1,6 @@
 import { useState } from 'react';
-import {
-  ActionIcon,
-  Anchor,
-  Group,
-  Loader,
-  Modal,
-  Paper,
-  Stack,
-  Text,
-  Tooltip,
-} from '@mantine/core';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
+import { ActionIcon, Anchor, Group, Modal, Paper, Stack, Text, Tooltip } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { ConfirmModal } from '@/shared/components/ConfirmModal';
 import { FilesDropZone, FileTypeIcon } from '@/shared/components/FilesDropZone';
@@ -126,7 +117,7 @@ export function FilesDialog({
       {showExisting &&
         (isLoading ? (
           <Group gap="xs" mb="md">
-            <Loader size="xs" />
+            <LoadingSkeleton size="xs" />
             <Text size="sm" c="dimmed">
               Загружаем список вложений…
             </Text>
