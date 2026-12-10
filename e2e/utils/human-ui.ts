@@ -255,9 +255,9 @@ export async function uploadInvoiceFile(
   const modal = filesDialog(page);
   await expect(modal).toBeVisible();
   const chooser = page.waitForEvent('filechooser');
-  await modal.getByRole('button', { name: 'Выбрать файл' }).click();
+  await modal.getByRole('button', { name: 'Выбрать файлы', exact: true }).click();
   await (await chooser).setFiles(filePath);
-  await modal.getByRole('button', { name: 'Загрузить' }).click();
+  await modal.getByRole('button', { name: /^Загрузить/ }).click();
   await expect(page.getByText('Файл загружен').last()).toBeVisible();
 }
 
