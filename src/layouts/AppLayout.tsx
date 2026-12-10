@@ -22,6 +22,7 @@ import { useSearch } from '@/shared/context/SearchContext';
 import { InvoiceSearch } from '@/features/invoices/ui/invoice-search/InvoiceSearch';
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { MainDatePicker } from '@/shared/components/MainDatePicker';
+import { OfflineGate } from '@/shared/components/OfflineGate';
 
 export function AppLayout() {
   return (
@@ -300,7 +301,9 @@ function AppLayoutContent() {
         )}
       </AppShell.Header>
       <AppShell.Main>
-        <Outlet />
+        <OfflineGate>
+          <Outlet />
+        </OfflineGate>
       </AppShell.Main>
     </AppShell>
   );
