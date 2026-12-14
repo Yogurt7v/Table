@@ -175,6 +175,7 @@ export async function syncInvoiceCopy(
     contract_no: source.contract_no,
     invoice_no: source.invoice_no,
     amount: remaining,
+    postpayment: source.postpayment ?? false,
     comment: remainderComment,
     original_invoice_id: source.id,
     source_paid_amount: totalPaid,

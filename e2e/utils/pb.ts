@@ -143,6 +143,15 @@ export async function ensureTestBaseData(): Promise<{ orgId: string; objectId: s
     }
   }
 
+  // Тестовая организация обязана быть видна в UI: OrgContext скрывает hidden-организации,
+  // иначе loginViaUi не сможет выбрать E2E Org после ручных правок в тестовой БД.
+  try {
+    const adminPb = await authAs('admin');
+    await adminPb.collection('organizations').update(orgId, { hidden: false });
+  } catch {
+    // нет поля hidden или нет прав — UI-выбор орг разберётся в самом тесте
+  }
+
   // гарантируем, что основной объект активен для отображения в интерфейсе
   await pbAdmin().collection('accounting_objects').update(objectId, { is_active: true });
 
@@ -179,6 +188,8 @@ export interface CreateInvoiceData {
   invoice_no?: string;
   amount: number;
   comment?: string;
+  postpayment?: boolean;
+  originalInvoiceId?: string;
 }
 
 /**
@@ -201,6 +212,8 @@ export async function createInvoice(
     invoice_no: data.invoice_no ?? '1',
     amount: data.amount,
     comment: data.comment ?? '',
+    postpayment: data.postpayment ?? false,
+    original_invoice_id: data.originalInvoiceId ?? '',
   });
   return created as unknown as Record<string, unknown>;
 }
