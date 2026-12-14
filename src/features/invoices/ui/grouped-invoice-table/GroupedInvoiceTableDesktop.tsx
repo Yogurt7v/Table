@@ -25,6 +25,7 @@ interface GroupedInvoiceTableDesktopProps {
   hasDraftElsewhere: boolean;
   isDraftOpen: boolean;
   draftForm?: DraftInvoiceForm;
+  onDraftChange?: (field: keyof DraftInvoiceForm, value: unknown) => void;
   draftRowRef: Ref<HTMLTableRowElement>;
   filteredColumns: InvoiceColumnId[];
   columnRenderers: GroupedInvoiceTableColumnRenderers;
@@ -52,6 +53,7 @@ export function GroupedInvoiceTableDesktop({
   hasDraftElsewhere,
   isDraftOpen,
   draftForm,
+  onDraftChange,
   draftRowRef,
   filteredColumns,
   columnRenderers,
@@ -206,6 +208,8 @@ export function GroupedInvoiceTableDesktop({
                     filteredColumns={filteredColumns}
                     columnRenderers={columnRenderers}
                     columnSizing={columnSizing}
+                    draftForm={draftForm}
+                    onDraftChange={onDraftChange}
                     onSave={onDraftSave}
                     onCancel={onDraftCancel}
                   />
@@ -248,6 +252,8 @@ export function GroupedInvoiceTableDesktop({
                     filteredColumns={filteredColumns}
                     columnRenderers={columnRenderers}
                     columnSizing={columnSizing}
+                    draftForm={draftForm}
+                    onDraftChange={onDraftChange}
                     onSave={onDraftSave}
                     onCancel={onDraftCancel}
                   />

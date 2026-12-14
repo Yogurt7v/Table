@@ -53,6 +53,7 @@ export interface DraftInvoiceForm {
   amount: number;
   paid: boolean;
   paid_date: string;
+  postpayment: boolean;
   comment: string;
   initiator: string;
   /** Файлы черновика до создания счёта: хранятся в браузере. */
@@ -68,6 +69,7 @@ export function createEmptyDraft(): DraftInvoiceForm {
     amount: 0,
     paid: false,
     paid_date: '',
+    postpayment: false,
     comment: '',
     initiator: '',
     files: [],
@@ -114,6 +116,7 @@ export function isDraftDirty(form: DraftInvoiceForm): boolean {
     typeof rawAmount === 'string' ? parseFloat(rawAmount.replace(',', '.')) : rawAmount;
   if (amount != null && !Number.isNaN(amount) && amount !== 0) return true;
   if (form.paid !== false || form.paid_date !== '') return true;
+  if (form.postpayment) return true;
   if (form.initiator !== '') return true;
   return form.files.length > 0;
 }

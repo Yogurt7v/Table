@@ -111,6 +111,7 @@ export function useInvoiceDraft({
         amount: form.amount,
         paid: form.paid,
         paid_date: form.paid_date,
+        postpayment: form.postpayment,
         comment: form.comment.trim(),
       });
     } catch {

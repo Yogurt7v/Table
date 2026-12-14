@@ -160,6 +160,57 @@ describe('InvoiceEditModal', () => {
     expect(screen.getByPlaceholderText('-')).toBeInTheDocument();
   });
 
+  it('saves postpayment flag when the checkbox is enabled', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+
+    renderWithProviders(<InvoiceEditModal opened onClose={() => {}} onSave={onSave} />);
+
+    await user.type(screen.getByPlaceholderText('Введите имя контрагента'), 'Новый контрагент');
+    await user.type(screen.getByPlaceholderText('Введите назначение платежа'), 'Оплата');
+    await user.type(screen.getByPlaceholderText('Введите номер счёта'), 'СФ-100');
+    await user.type(screen.getByPlaceholderText('0'), '25000');
+    await user.click(screen.getByRole('checkbox', { name: /Постоплата/ }));
+    await user.click(screen.getByRole('button', { name: 'Добавить' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ postpayment: true }));
+    });
+  });
+
+  it('toggles postpayment in edit mode and saves the new value', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+
+    renderWithProviders(
+      <InvoiceEditModal opened invoice={mockInvoice} onClose={() => {}} onSave={onSave} />,
+    );
+
+    const checkbox = screen.getByRole('checkbox', { name: /Постоплата/ });
+    expect(checkbox).not.toBeChecked();
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: 'Сохранить' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ postpayment: true }));
+    });
+  });
+
+  it('initializes postpayment from the edited invoice', () => {
+    renderWithProviders(
+      <InvoiceEditModal
+        opened
+        invoice={{ ...mockInvoice, postpayment: true }}
+        onClose={() => {}}
+        onSave={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole('checkbox', { name: /Постоплата/ })).toBeChecked();
+  });
+
   it('saves selected initiator', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();

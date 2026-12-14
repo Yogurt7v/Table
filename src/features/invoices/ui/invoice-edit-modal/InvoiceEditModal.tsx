@@ -9,6 +9,7 @@ import {
   Textarea,
   Select,
   Box,
+  Checkbox,
 } from '@mantine/core';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { IInvoice } from '@/shared/types';
@@ -82,6 +83,7 @@ export function InvoiceEditModal({
           amount: invoice.amount || 0,
           paid: invoice.paid || false,
           paid_date: invoice.paid_date ?? '',
+          postpayment: invoice.postpayment ?? false,
           comment: invoice.comment ?? '',
           initiator: invoice.created_by ?? '',
           files: [],
@@ -196,6 +198,15 @@ export function InvoiceEditModal({
           min={0}
           required
           error={errors.amount}
+        />
+        <Checkbox
+          label="Постоплата"
+          description="При оплате документ не создаётся автоматически"
+          checked={form.postpayment}
+          onChange={(e) => {
+            const checked = e.currentTarget.checked;
+            setForm((prev) => ({ ...prev, postpayment: checked }));
+          }}
         />
         <Box
           style={{

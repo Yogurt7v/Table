@@ -171,4 +171,9 @@ describe('isDraftDirty', () => {
     const file = new File(['x'], 'scan.pdf');
     expect(isDraftDirty({ ...createEmptyDraft(), files: [file] })).toBe(true);
   });
+
+  it('postpayment is off by default and makes the draft dirty when enabled', () => {
+    expect(createEmptyDraft().postpayment).toBe(false);
+    expect(isDraftDirty({ ...createEmptyDraft(), postpayment: true })).toBe(true);
+  });
 });

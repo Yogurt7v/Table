@@ -69,6 +69,7 @@ export type CreateInvoiceInput = {
   amount: number;
   paid?: boolean;
   paid_date?: string;
+  postpayment?: boolean;
   comment?: string;
   original_invoice_id?: string;
   source_paid_amount?: number;
@@ -91,6 +92,7 @@ export function createInvoice(data: CreateInvoiceInput) {
       amount: data.amount,
       paid: data.paid ?? false,
       paid_date: data.paid_date ?? '',
+      postpayment: data.postpayment ?? false,
       comment: data.comment ?? '',
       original_invoice_id: data.original_invoice_id ?? '',
       source_paid_amount: data.source_paid_amount ?? 0,

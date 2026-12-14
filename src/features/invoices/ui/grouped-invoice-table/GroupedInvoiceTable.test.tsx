@@ -94,6 +94,22 @@ describe('GroupedInvoiceTable', () => {
     expect(onOpenDraftFiles).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the postpayment checkbox in the draft row when the paid column is hidden', async () => {
+    const onDraftChange = vi.fn();
+    const user = userEvent.setup();
+    const { container } = renderTable({
+      isDraftOpen: true,
+      draftForm: createEmptyDraft(),
+      onDraftChange,
+      visibleColumns: ['counterparty', 'purpose', 'amount', 'files'],
+    });
+
+    const checkbox = container.querySelector<HTMLInputElement>('input[aria-label="Постоплата"]')!;
+    await user.click(checkbox);
+
+    expect(onDraftChange).toHaveBeenCalledWith('postpayment', true);
+  });
+
   describe('удаление счёта на мобильных карточках', () => {
     it('показывает кнопку удаления, когда canDelete = true', () => {
       renderTable({ onDelete: vi.fn() });

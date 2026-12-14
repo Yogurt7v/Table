@@ -75,6 +75,15 @@ function actorNameFrom(app, e, invoice, actorId) {
   return resolveName(app, [actorId, invoice.get('updated_by'), invoice.get('created_by')]);
 }
 
+// Поле может отсутствовать на базе, где миграция ещё не применялась.
+function isPostpayment(invoice) {
+  try {
+    return invoice.get('postpayment') === true;
+  } catch (_) {
+    return false;
+  }
+}
+
 function writeHistory(app, document, type, data, actorId, actorName) {
   try {
     var collection = app.findCollectionByNameOrId('document_history');
@@ -313,7 +322,8 @@ function handleInvoice(app, e, invoice, oldPaid) {
   var actorId = actorIdFrom(e, invoice);
   var actorName = actorNameFrom(app, e, invoice, actorId);
 
-  if (paid && oldPaid !== true) {
+  // Постоплата: оплата не создаёт и не возобновляет авто-документ.
+  if (paid && oldPaid !== true && !isPostpayment(invoice)) {
     if (!active) {
       // D38: any live document on the chain (auto or manual) suppresses auto-create.
       existing = createAutoDocument(app, e, invoice, root, actorId, actorName);

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { ActionIcon, Badge, Button, Group, Tooltip } from '@mantine/core';
+import { ActionIcon, Badge, Button, Checkbox, Group, Tooltip } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { formatAmountRub } from '@/shared/utils/format-currency';
 import type { GroupedInvoiceTableColumnRenderersParams, InvoiceColumnRenderer } from './types';
@@ -8,7 +8,12 @@ import type { GroupedInvoiceTableColumnRenderersParams, InvoiceColumnRenderer } 
 export function createPaidColumnRenderers(
   params: Pick<
     GroupedInvoiceTableColumnRenderersParams,
-    'permissions' | 'setClearConfirmInvoiceId' | 'setPayModalInvoice' | 'setPayModalAmount'
+    | 'permissions'
+    | 'setClearConfirmInvoiceId'
+    | 'setPayModalInvoice'
+    | 'setPayModalAmount'
+    | 'draftForm'
+    | 'handleDraftChange'
   >,
 ): { paid: InvoiceColumnRenderer; paid_date: InvoiceColumnRenderer } {
   const { permissions, setClearConfirmInvoiceId, setPayModalInvoice, setPayModalAmount } = params;
@@ -87,7 +92,14 @@ export function createPaidColumnRenderers(
           </Badge>
         );
       },
-      renderDraft: () => null,
+      renderDraft: () => (
+        <Checkbox
+          size="xs"
+          label="Постоплата"
+          checked={params.draftForm?.postpayment ?? false}
+          onChange={(e) => params.handleDraftChange('postpayment', e.currentTarget.checked)}
+        />
+      ),
     },
     paid_date: {
       width: 120,

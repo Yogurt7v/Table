@@ -114,6 +114,34 @@ describe('normalizeInvoice', () => {
     expect(partial.payment_amounts).toEqual([60]);
   });
 
+  it('normalizes postpayment to a boolean', () => {
+    const base = {
+      id: '4',
+      organization_id: 'org1',
+      accounting_object_id: 'obj1',
+      date: '2026-05-18',
+      seq: 1,
+      counterparty: 'A',
+      purpose: 'B',
+      contract_no: '',
+      invoice_no: '4',
+      amount: 100,
+      paid: false,
+      paid_amount: null,
+      payment_amounts: [],
+      paid_date: '',
+      comment: '',
+      copy_comments: {},
+      created_by: 'admin1',
+      updated_by: 'admin1',
+      source_paid_amount: 0,
+      source_paid_date: '',
+    } as IInvoice;
+
+    expect(normalizeInvoice({ ...base, postpayment: true }).postpayment).toBe(true);
+    expect(normalizeInvoice(base).postpayment).toBe(false);
+  });
+
   it('normalizes missing payment_amounts to empty array', () => {
     const result = normalizeInvoice({
       id: '3',

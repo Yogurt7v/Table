@@ -36,6 +36,7 @@ function formMatchingInvoice(invoice: IInvoice): DraftInvoiceForm {
     amount: invoice.amount,
     paid: invoice.paid,
     paid_date: invoice.paid_date ?? '',
+    postpayment: invoice.postpayment ?? false,
     comment: invoice.comment ?? '',
     initiator: invoice.created_by ?? '',
     files: [],
@@ -81,5 +82,23 @@ describe('buildInvoiceDelta initiator', () => {
     expect(delta.updates.created_by).toBe('u2');
     expect(delta.updates.created_by_name).toBe('Анна');
     expect(delta.previousData.created_by).toBe('');
+  });
+});
+
+describe('buildInvoiceDelta postpayment', () => {
+  it('records enabling postpayment', () => {
+    const data = { ...formMatchingInvoice(mockInvoice), postpayment: true };
+    const delta = buildInvoiceDelta(data, mockInvoice, '2026-06-01');
+
+    expect(delta.changed).toBe(true);
+    expect(delta.updates.postpayment).toBe(true);
+  });
+
+  it('does not record unchanged postpayment', () => {
+    const invoice = { ...mockInvoice, postpayment: true };
+    const delta = buildInvoiceDelta(formMatchingInvoice(invoice), invoice, '2026-06-01');
+
+    expect(delta.changed).toBe(false);
+    expect(delta.updates.postpayment).toBeUndefined();
   });
 });

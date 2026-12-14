@@ -5,6 +5,7 @@ import {
   Autocomplete,
   Badge,
   Button,
+  Checkbox,
   Group,
   NumberInput,
   Paper,
@@ -128,6 +129,13 @@ export function InvoiceMobileCardDraft({
             onChange={(e) => onFieldChange('comment', e.currentTarget.value)}
             onKeyDown={onFieldKeyDown}
             placeholder="Комментарий"
+          />
+          <Checkbox
+            size="sm"
+            label="Постоплата"
+            description="При оплате документ не создаётся автоматически"
+            checked={draftForm.postpayment}
+            onChange={(e) => onFieldChange('postpayment', e.currentTarget.checked)}
           />
           <Group gap={4}>
             {/* Вложения черновика: диалог с очередью файлов до создания счёта */}

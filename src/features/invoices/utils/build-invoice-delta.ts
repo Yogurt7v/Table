@@ -47,6 +47,10 @@ export function buildInvoiceDelta(
     updates.paid_date = data.paid_date;
     changed = true;
   }
+  if (Boolean(data.postpayment) !== Boolean(original.postpayment)) {
+    updates.postpayment = data.postpayment;
+    changed = true;
+  }
   if (data.comment !== (original.comment || '')) {
     updates.comment = data.comment.trim();
     changed = true;

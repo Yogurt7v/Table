@@ -1,8 +1,9 @@
 import type { Ref } from 'react';
-import { ActionIcon, Group, Stack, Table, Tooltip } from '@mantine/core';
+import { ActionIcon, Checkbox, Group, Stack, Table, Tooltip } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
 
 import type { InvoiceColumnId } from '@/shared/types';
+import type { DraftInvoiceForm } from '@/features/invoices/model/invoice-field-access';
 import type { InvoiceColumnRenderer } from './column-renderers/types';
 
 const DRAFT_ROW_STYLE = {
@@ -18,6 +19,8 @@ interface GroupedInvoiceTableDraftRowProps {
   filteredColumns: InvoiceColumnId[];
   columnRenderers: Record<InvoiceColumnId, InvoiceColumnRenderer>;
   columnSizing: Record<string, number>;
+  draftForm?: DraftInvoiceForm;
+  onDraftChange?: (field: keyof DraftInvoiceForm, value: unknown) => void;
   onSave: () => void;
   onCancel: () => void;
 }
@@ -31,6 +34,8 @@ export function GroupedInvoiceTableDraftRow({
   filteredColumns,
   columnRenderers,
   columnSizing,
+  draftForm,
+  onDraftChange,
   onSave,
   onCancel,
 }: GroupedInvoiceTableDraftRowProps) {
@@ -40,6 +45,16 @@ export function GroupedInvoiceTableDraftRow({
         <Table.Td>
           <Stack gap={2} align="center" style={{ overflow: 'hidden', maxWidth: '100%' }}>
             {/* Маркер новой строки оставлен пустым, чтобы не перегружать таблицу */}
+            {!filteredColumns.includes('paid') && draftForm && (
+              <Tooltip label="Постоплата: при оплате не создавать документ">
+                <Checkbox
+                  size="xs"
+                  aria-label="Постоплата"
+                  checked={draftForm.postpayment}
+                  onChange={(e) => onDraftChange?.('postpayment', e.currentTarget.checked)}
+                />
+              </Tooltip>
+            )}
           </Stack>
         </Table.Td>
         {filteredColumns.map((colId) => {

@@ -273,6 +273,7 @@ export function GroupedInvoiceTable({
         hasDraftElsewhere={hasDraftElsewhere}
         isDraftOpen={isDraftOpen}
         draftForm={draftForm}
+        onDraftChange={onDraftChange}
         draftRowRef={draftRowRef}
         filteredColumns={filteredColumns}
         columnRenderers={columnRenderers}

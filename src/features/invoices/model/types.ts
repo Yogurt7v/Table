@@ -19,6 +19,8 @@ export interface IInvoice {
   paid_amount: number | null;
   payment_amounts: number[];
   paid_date: string;
+  /** Постоплата: при оплате не создавать автоматический документ. */
+  postpayment?: boolean;
   comment: string;
   copy_comments: Record<string, string>;
   created_by: string;
