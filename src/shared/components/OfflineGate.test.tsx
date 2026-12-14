@@ -40,9 +40,7 @@ describe('OfflineGate', () => {
     renderGate();
 
     expect(screen.queryByTestId('data-content')).not.toBeInTheDocument();
-    expect(screen.getByTestId('offline-stub')).toHaveTextContent(
-      'Нет соединения с интернетом',
-    );
+    expect(screen.getByTestId('offline-stub')).toHaveTextContent('Нет соединения с интернетом');
   });
 
   it('возвращает данные после события online', () => {

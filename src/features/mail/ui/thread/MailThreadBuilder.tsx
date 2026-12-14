@@ -1,10 +1,6 @@
 import { useMemo, useState } from 'react';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
-import {
-  Modal,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { Modal, Stack, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import {
   DndContext,

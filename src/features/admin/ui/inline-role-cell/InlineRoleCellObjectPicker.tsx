@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
-import { Button, Checkbox, CheckboxGroup, Group, ScrollArea, Stack, Text, TextInput } from '@mantine/core';
+import {
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  Group,
+  ScrollArea,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { useAccountingObjects } from '@/features/accounts/hooks/useAccountingObjects';
 

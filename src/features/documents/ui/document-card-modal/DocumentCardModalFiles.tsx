@@ -1,4 +1,15 @@
-import { ActionIcon, Anchor, Badge, Center, Group, Paper, Stack, Text, ThemeIcon, Tooltip } from '@mantine/core';
+import {
+  ActionIcon,
+  Anchor,
+  Badge,
+  Center,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  ThemeIcon,
+  Tooltip,
+} from '@mantine/core';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconFile, IconPaperclip, IconTrash } from '@tabler/icons-react';
 import { getDocumentFileUrl } from '@/api/documents';

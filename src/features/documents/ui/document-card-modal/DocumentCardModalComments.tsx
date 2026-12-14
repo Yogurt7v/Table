@@ -1,4 +1,14 @@
-import { ActionIcon, Button, Center, Group, Paper, Stack, Text, Textarea, ThemeIcon } from '@mantine/core';
+import {
+  ActionIcon,
+  Button,
+  Center,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  Textarea,
+  ThemeIcon,
+} from '@mantine/core';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconMessageCircle, IconTrash, IconUser } from '@tabler/icons-react';
 import dayjs from 'dayjs';

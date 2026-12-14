@@ -1,13 +1,6 @@
 import { useMemo, useState } from 'react';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
-import {
-  Button,
-  Group,
-  Modal,
-  ScrollArea,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { Button, Group, Modal, ScrollArea, Stack, Text } from '@mantine/core';
 import { IconPrinter } from '@tabler/icons-react';
 import { useOrgMailFiles } from '@/features/mail/hooks/useOrgMailFiles';
 import {

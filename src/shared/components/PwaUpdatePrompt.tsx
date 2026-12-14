@@ -1,19 +1,16 @@
-import { useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
 /** Показывает промпт обновления PWA и сообщение о готовности к офлайн-работе. */
 export function PwaUpdatePrompt() {
   const {
-    needRefresh: [needRefresh, setNeedRefresh],
-    offlineReady: [offlineReady, setOfflineReady],
+    needRefresh: [needRefresh],
+    offlineReady: [offlineReady],
     updateServiceWorker,
   } = useRegisterSW({ immediate: import.meta.env.PROD });
 
-  const [dismissed, setDismissed] = useState(false);
-
   // Обновление откладывается вручную: тихая перезагрузка потеряла бы данные в формах.
-  if (dismissed || (!needRefresh && !offlineReady)) return null;
+  if (!needRefresh && !offlineReady) return null;
 
   const isUpdate = needRefresh;
 
@@ -31,24 +28,13 @@ export function PwaUpdatePrompt() {
             ? 'Перезагрузите страницу, чтобы применить обновление.'
             : 'Приложение открывается без соединения.'}
         </Text>
-        <Group justify="flex-end" gap="xs">
-          {isUpdate && (
+        {isUpdate && (
+          <Group justify="flex-end" gap="xs">
             <Button size="xs" onClick={() => void updateServiceWorker(true)}>
               Обновить
             </Button>
-          )}
-          <Button
-            size="xs"
-            variant="subtle"
-            onClick={() => {
-              setNeedRefresh(false);
-              setOfflineReady(false);
-              setDismissed(true);
-            }}
-          >
-            Позже
-          </Button>
-        </Group>
+          </Group>
+        )}
       </Stack>
     </Alert>
   );

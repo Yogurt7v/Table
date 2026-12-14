@@ -197,12 +197,58 @@ onRecordCreate((e) => {
 onRecordUpdate((e) => {
   try {
     var rec = e.record;
-    if (rec.get('original_invoice_id')) {
+    var oldRec = rec.original();
+    if (!oldRec) {
       e.next();
       return;
     }
-    var oldRec = rec.original();
-    if (!oldRec) {
+
+    // Сумма оплат из payment_amounts: значение может прийти массивом чисел или []byte сырого
+    // JSON («[4000]»), поэтому байты сначала собираем в строку и парсим, а не суммируем коды символов.
+    function paymentAmountsTotal(target) {
+      var raw = target.get('payment_amounts');
+      var arr = null;
+      if (typeof raw === 'string') {
+        try {
+          arr = JSON.parse(raw);
+        } catch (_) {
+          arr = null;
+        }
+      } else if (Array.isArray(raw)) {
+        var allNumbers = true;
+        for (var ni = 0; ni < raw.length; ni++) {
+          if (typeof raw[ni] !== 'number') allNumbers = false;
+        }
+        if (allNumbers) {
+          var bytesStr = '';
+          for (var bi = 0; bi < raw.length; bi++) bytesStr += String.fromCharCode(raw[bi]);
+          try {
+            var parsed = JSON.parse(bytesStr);
+            if (Array.isArray(parsed)) arr = parsed;
+          } catch (_) {
+            arr = null;
+          }
+        }
+        if (arr === null) arr = raw;
+      }
+      var total = 0;
+      if (Array.isArray(arr)) {
+        for (var ai = 0; ai < arr.length; ai++) total += Number(arr[ai]) || 0;
+      }
+      return total;
+    }
+
+    // Остаток (original_invoice_id) уведомляет только о фактической оплате: его
+    // внутренние обновления (разбиение, правки) не должны дублировать события родителя.
+    var isRemainder = !!rec.get('original_invoice_id');
+    var paidFlagChanged = String(oldRec.get('paid')) !== String(rec.get('paid'));
+    var oldPaidTotal = paymentAmountsTotal(oldRec);
+    var newPaidTotal = paymentAmountsTotal(rec);
+    var paymentChanged =
+      paidFlagChanged ||
+      oldPaidTotal !== newPaidTotal ||
+      Number(oldRec.get('paid_amount') || 0) !== Number(rec.get('paid_amount') || 0);
+    if (isRemainder && !paymentChanged) {
       e.next();
       return;
     }
@@ -247,13 +293,12 @@ onRecordUpdate((e) => {
     var invPaid = rec.get('paid') || false;
     var invDate = rec.get('date') || '';
 
-    var paidChanged = String(oldRec.get('paid')) !== String(rec.get('paid'));
     var initiatorChanged = String(oldRec.get('created_by')) !== String(rec.get('created_by'));
     var notifType, eventText;
     var notifAmount = amount;
     var notifPaid = invPaid;
 
-    if (initiatorChanged) {
+    if (!isRemainder && initiatorChanged) {
       notifType = 'invoice_updated';
       var oldInitiator =
         oldRec.get('created_by_name') ||
@@ -265,36 +310,8 @@ onRecordUpdate((e) => {
         '—';
       eventText =
         'Изменён инициатор счёта: ' + counterparty + ' — ' + oldInitiator + ' → ' + newInitiator;
-    } else if (paidChanged) {
-      // JSON-поле в хуке может прийти как []byte сырого JSON («[4000]»): суммирование кодов
-      // символов дало бы 380 вместо 4000, поэтому байты сначала собираем в строку и парсим.
-      var paidTotal = 0;
-      var rawAmounts = rec.get('payment_amounts');
-      var amountsArr = null;
-      if (typeof rawAmounts === 'string') {
-        try {
-          amountsArr = JSON.parse(rawAmounts);
-        } catch (_) {
-          amountsArr = null;
-        }
-      } else if (Array.isArray(rawAmounts)) {
-        var bytesStr = '';
-        for (var bi = 0; bi < rawAmounts.length; bi++) {
-          bytesStr += String.fromCharCode(rawAmounts[bi]);
-        }
-        try {
-          var parsedBytes = JSON.parse(bytesStr);
-          if (Array.isArray(parsedBytes)) amountsArr = parsedBytes;
-        } catch (_) {
-          amountsArr = null;
-        }
-        if (amountsArr === null) amountsArr = rawAmounts;
-      }
-      if (Array.isArray(amountsArr)) {
-        for (var pai = 0; pai < amountsArr.length; pai++) {
-          paidTotal += Number(amountsArr[pai]) || 0;
-        }
-      }
+    } else if (paymentChanged) {
+      var paidTotal = newPaidTotal;
       if (!paidTotal) {
         paidTotal = Number(rec.get('paid_amount')) || 0;
       }
@@ -303,18 +320,21 @@ onRecordUpdate((e) => {
       var isPartialPayment = !!rec.get('paid') && paidTotal > 0 && paidTotal < invoiceAmountNum;
 
       if (isPartialPayment) {
-        notifType = 'invoice_partially_paid';
+        // В тексте - сумма этой доплаты (дельта), а не накопленная: итог уже показан в «(всего ...)».
         // Ровно одна сумма с «₽»: в «(всего ...)» знак не нужен, иначе фронтенд
         // splitAmountFromText возьмёт последнюю сумму и покажет полную вместо частичной.
+        var paidDelta = newPaidTotal - oldPaidTotal;
+        var displayAmount = paidDelta > 0 ? paidDelta : paidTotal;
+        notifType = 'invoice_partially_paid';
         eventText =
           'Частично оплачен: ' +
           counterparty +
           ', ' +
-          Math.round(paidTotal) +
+          Math.round(displayAmount) +
           ' ₽ (всего ' +
           Math.round(invoiceAmountNum) +
           ')';
-        notifAmount = paidTotal;
+        notifAmount = displayAmount;
         notifPaid = false;
       } else {
         notifType = 'payment_marked';

@@ -1,13 +1,5 @@
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
-import {
-  ActionIcon,
-  Box,
-  Group,
-  Paper,
-  Stack,
-  Text,
-  Tooltip,
-} from '@mantine/core';
+import { ActionIcon, Box, Group, Paper, Stack, Text, Tooltip } from '@mantine/core';
 import { IconLink } from '@tabler/icons-react';
 import type { MailType } from '@/shared/types';
 import { MailActionsMenu } from '../actions/MailActionsMenu';

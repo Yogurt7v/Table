@@ -1,12 +1,6 @@
 import type { ReactNode } from 'react';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
-import {
-  Box,
-  Group,
-  Modal,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { Box, Group, Modal, Stack, Text } from '@mantine/core';
 import {
   IconLink,
   IconLinkOff,

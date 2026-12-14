@@ -51,9 +51,7 @@ describe('PwaUpdatePrompt', () => {
     sw.offlineReady = true;
     renderPrompt();
 
-    expect(screen.getByTestId('pwa-update-prompt')).toHaveTextContent(
-      'Готово к работе офлайн',
-    );
+    expect(screen.getByTestId('pwa-update-prompt')).toHaveTextContent('Готово к работе офлайн');
   });
 
   it('не показывает промпт, когда обновлений нет', () => {
@@ -62,13 +60,10 @@ describe('PwaUpdatePrompt', () => {
     expect(screen.queryByTestId('pwa-update-prompt')).not.toBeInTheDocument();
   });
 
-  it('скрывает промпт по кнопке «Позже»', async () => {
+  it('не показывает кнопку «Позже»', () => {
     sw.needRefresh = true;
-    const user = userEvent.setup();
     renderPrompt();
 
-    await user.click(screen.getByRole('button', { name: 'Позже' }));
-
-    expect(screen.queryByTestId('pwa-update-prompt')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Позже' })).not.toBeInTheDocument();
   });
 });

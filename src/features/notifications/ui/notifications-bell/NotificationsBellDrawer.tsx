@@ -1,4 +1,15 @@
-import { Alert, Box, Button, Center, Divider, Drawer, Group, ScrollArea, Stack, Text } from '@mantine/core';
+import {
+  Alert,
+  Box,
+  Button,
+  Center,
+  Divider,
+  Drawer,
+  Group,
+  ScrollArea,
+  Stack,
+  Text,
+} from '@mantine/core';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { Calendar } from '@mantine/dates';
 import { IconAlertCircle } from '@tabler/icons-react';

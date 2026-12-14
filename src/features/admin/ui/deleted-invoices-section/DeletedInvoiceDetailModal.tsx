@@ -1,14 +1,5 @@
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
-import {
-  Modal,
-  Tabs,
-  Table,
-  Text,
-  Group,
-  Stack,
-  Anchor,
-  Box,
-} from '@mantine/core';
+import { Modal, Tabs, Table, Text, Group, Stack, Anchor, Box } from '@mantine/core';
 import { IconPaperclip } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import {

@@ -73,7 +73,11 @@ export async function uploadMailFiles(
       },
     );
     uploadedBytes += file.size;
-    onProgress?.({ loaded: uploadedBytes, total: totalBytes, percent: Math.round((uploadedBytes / totalBytes) * 100) });
+    onProgress?.({
+      loaded: uploadedBytes,
+      total: totalBytes,
+      percent: Math.round((uploadedBytes / totalBytes) * 100),
+    });
     result.push(created);
   }
 
