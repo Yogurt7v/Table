@@ -73,6 +73,22 @@ describe('NotificationBlock', () => {
     expect(screen.getByText('Счёт оплачен: ООО Ромашка')).toBeInTheDocument();
   });
 
+  it('показывает бейдж «Частично оплачен» и сумму частичной оплаты', () => {
+    renderBlock({
+      ...baseNotification,
+      type: 'invoice_partially_paid' as unknown as INotification['type'],
+      event: 'Частично оплачен: ООО Ромашка, 4000 ₽ (всего 10000)',
+      message: 'Частично оплачен: ООО Ромашка, 4000 ₽ (всего 10000)',
+      amount: 4000,
+      paid: false,
+    });
+
+    expect(screen.getByText('Частично оплачен')).toBeInTheDocument();
+    expect(screen.queryByText('Оплачен')).not.toBeInTheDocument();
+    expect(screen.getByText(/4\s*000,00 ₽/)).toBeInTheDocument();
+    expect(screen.getByTestId('notification-amount-suffix')).toHaveTextContent('(всего 10000)');
+  });
+
   it('показывает бейдж «Удалён» для удалённого счёта', () => {
     renderBlock({
       ...baseNotification,

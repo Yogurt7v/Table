@@ -250,6 +250,8 @@ onRecordUpdate((e) => {
     var paidChanged = String(oldRec.get('paid')) !== String(rec.get('paid'));
     var initiatorChanged = String(oldRec.get('created_by')) !== String(rec.get('created_by'));
     var notifType, eventText;
+    var notifAmount = amount;
+    var notifPaid = invPaid;
 
     if (initiatorChanged) {
       notifType = 'invoice_updated';
@@ -264,11 +266,63 @@ onRecordUpdate((e) => {
       eventText =
         'Изменён инициатор счёта: ' + counterparty + ' — ' + oldInitiator + ' → ' + newInitiator;
     } else if (paidChanged) {
-      notifType = 'payment_marked';
-      if (rec.get('paid')) {
-        eventText = 'Счёт оплачен: ' + counterparty;
+      // JSON-поле в хуке может прийти как []byte сырого JSON («[4000]»): суммирование кодов
+      // символов дало бы 380 вместо 4000, поэтому байты сначала собираем в строку и парсим.
+      var paidTotal = 0;
+      var rawAmounts = rec.get('payment_amounts');
+      var amountsArr = null;
+      if (typeof rawAmounts === 'string') {
+        try {
+          amountsArr = JSON.parse(rawAmounts);
+        } catch (_) {
+          amountsArr = null;
+        }
+      } else if (Array.isArray(rawAmounts)) {
+        var bytesStr = '';
+        for (var bi = 0; bi < rawAmounts.length; bi++) {
+          bytesStr += String.fromCharCode(rawAmounts[bi]);
+        }
+        try {
+          var parsedBytes = JSON.parse(bytesStr);
+          if (Array.isArray(parsedBytes)) amountsArr = parsedBytes;
+        } catch (_) {
+          amountsArr = null;
+        }
+        if (amountsArr === null) amountsArr = rawAmounts;
+      }
+      if (Array.isArray(amountsArr)) {
+        for (var pai = 0; pai < amountsArr.length; pai++) {
+          paidTotal += Number(amountsArr[pai]) || 0;
+        }
+      }
+      if (!paidTotal) {
+        paidTotal = Number(rec.get('paid_amount')) || 0;
+      }
+
+      var invoiceAmountNum = Number(amount || 0);
+      var isPartialPayment = !!rec.get('paid') && paidTotal > 0 && paidTotal < invoiceAmountNum;
+
+      if (isPartialPayment) {
+        notifType = 'invoice_partially_paid';
+        // Ровно одна сумма с «₽»: в «(всего ...)» знак не нужен, иначе фронтенд
+        // splitAmountFromText возьмёт последнюю сумму и покажет полную вместо частичной.
+        eventText =
+          'Частично оплачен: ' +
+          counterparty +
+          ', ' +
+          Math.round(paidTotal) +
+          ' ₽ (всего ' +
+          Math.round(invoiceAmountNum) +
+          ')';
+        notifAmount = paidTotal;
+        notifPaid = false;
       } else {
-        eventText = 'Оплата отменена: ' + counterparty;
+        notifType = 'payment_marked';
+        if (rec.get('paid')) {
+          eventText = 'Счёт оплачен: ' + counterparty;
+        } else {
+          eventText = 'Оплата отменена: ' + counterparty;
+        }
       }
     } else {
       notifType = 'invoice_updated';
@@ -296,19 +350,13 @@ onRecordUpdate((e) => {
       notifRec.set('actor_name', actorName);
       notifRec.set('read', false);
       notifRec.set('object_name', objName);
-      notifRec.set('amount', amount);
-      notifRec.set('paid', invPaid);
+      notifRec.set('amount', notifAmount);
+      notifRec.set('paid', notifPaid);
       notifRec.set('invoice_date', invDate);
       $app.save(notifRec);
     }
 
     // ── Also notify the invoice author (created_by) about payment ──
-    //
-    // `payment_marked` previously went only to admins/moderators. The invoice
-    // author (who created the invoice) must also learn when it is paid, so the
-    // notification reaches the regular `user` role as well. `created_by` may
-    // already be an admin/moderator and thus already covered above — skip to
-    // avoid a duplicate.
     var invCreatedBy = String(rec.get('created_by') || '');
     if (invCreatedBy && invCreatedBy !== actorId) {
       var authorAlreadyNotified = false;
@@ -330,8 +378,8 @@ onRecordUpdate((e) => {
         authorNotifRec.set('actor_name', actorName);
         authorNotifRec.set('read', false);
         authorNotifRec.set('object_name', objName);
-        authorNotifRec.set('amount', amount);
-        authorNotifRec.set('paid', invPaid);
+        authorNotifRec.set('amount', notifAmount);
+        authorNotifRec.set('paid', notifPaid);
         authorNotifRec.set('invoice_date', invDate);
         $app.save(authorNotifRec);
       }

@@ -10,6 +10,7 @@ export interface INotification {
     | 'invoice_created'
     | 'invoice_updated'
     | 'payment_marked'
+    | 'invoice_partially_paid'
     | 'invoice_restored'
     | 'invoice_deleted'
     | 'document_created'

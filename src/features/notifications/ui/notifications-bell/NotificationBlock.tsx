@@ -3,6 +3,7 @@ import { Badge, Box, Group, Paper, Text, UnstyledButton } from '@mantine/core';
 import {
   IconBookmark,
   IconCheck,
+  IconCoin,
   IconFileText,
   IconPencil,
   IconPlus,
@@ -36,7 +37,9 @@ interface TextParts {
 
 /**
  * Определяет статус события по флагу оплаты и типу уведомления.
- * Приоритет: оплачен → удалён → восстановлен → отметка → документ → изменён → создан.
+ * Приоритет: оплачен → удалён → восстановлен → отметка → частично оплачен → документ → изменён → создан.
+ * Частичная оплата приходит с paid=false и своим текстом события, поэтому не должна
+ * попадать в приоритетную ветку «Оплачен» (она срабатывает только по paid/фразе «счёт оплачен»).
  */
 function getEventStatus(notification: INotification): EventStatus {
   // Оплачен важнее типа: «Счёт оплачен» приходит с type=invoice_updated,
@@ -51,6 +54,8 @@ function getEventStatus(notification: INotification): EventStatus {
       return { label: 'Восстановлен', color: 'teal', icon: <IconRotateClockwise size={12} /> };
     case 'payment_marked':
       return { label: 'Отметка', color: 'amber', icon: <IconBookmark size={12} /> };
+    case 'invoice_partially_paid':
+      return { label: 'Частично оплачен', color: 'orange', icon: <IconCoin size={12} /> };
     case 'document_created':
     case 'document_assigned':
     case 'document_status':
@@ -142,7 +147,6 @@ function renderNotificationText(text: string, amount: number | undefined): React
             display={suffixOnNewLine ? 'block' : undefined}
             data-testid="notification-amount-suffix"
           >
-            {' '}
             {renderSuffixWithStatusIcons(suffix)}
           </Text>
         )}
