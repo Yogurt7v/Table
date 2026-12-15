@@ -116,6 +116,17 @@ test.describe('Уведомление о частичной оплате (backen
         { timeout: 20_000, message: 'Ожидали уведомление «Счёт оплачен»' },
       )
       .toBe(true);
+
+    const all = await notificationsOf();
+    expect(all).toHaveLength(3);
+    expect(all.map((n) => n.type)).toEqual([
+      'invoice_partially_paid',
+      'invoice_partially_paid',
+      'payment_marked',
+    ]);
+    expect(all[0]?.amount).toBe(4000);
+    expect(all[1]?.amount).toBe(3000);
+    expect(String(all[2]?.event)).toContain('Счёт оплачен');
   });
 
   test('№6 оплата остатка уведомляет админа; правка остатка без изменения сумм молчит', async () => {

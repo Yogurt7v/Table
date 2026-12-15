@@ -1,9 +1,20 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/ru.js';
+import type { Page } from '@playwright/test';
 import { test, expect, loginViaUi, logoutViaUi, uniqueMarker } from '../fixtures';
 import { authAs, createInvoice } from '../utils/pb';
 
 dayjs.locale('ru');
+
+// Подсветка строки живёт всего 2.6с (flashHighlightRow), поэтому ждать её нужно
+// с момента клика по уведомлению, а не после цепочки UI-ожиданий.
+function watchRowFlash(page: Page, invoiceId: string) {
+  return page.waitForFunction(
+    (id) => !!document.querySelector(`[data-highlight-id="${CSS.escape(id)}"].row-flash`),
+    invoiceId,
+    { polling: 100, timeout: 30_000 },
+  );
+}
 
 test.describe('Уведомления', () => {
   test('после создания счёта moderator видит уведомление «Прочитать все»', async ({ page }) => {
@@ -40,6 +51,8 @@ test.describe('Уведомления', () => {
 
     const notification = drawer.getByText(`Создан счёт: ${marker}`).first();
     await expect(notification).toBeVisible();
+    // Запускаем наблюдение до клика: класс row-flash снимается через 2.6с.
+    const flashSeen = watchRowFlash(page, invoiceId);
     await notification.click();
 
     await expect(drawer).toBeHidden();
@@ -48,6 +61,7 @@ test.describe('Уведомления', () => {
     const targetRow = page.locator('tr').filter({ hasText: marker }).first();
     await expect(targetRow).toBeVisible();
 
+    await flashSeen;
     await expect
       .poll(async () =>
         page.evaluate((id) => {
@@ -59,12 +73,11 @@ test.describe('Уведомления', () => {
           const rect = visible.getBoundingClientRect();
           return {
             tag: visible.tagName,
-            rowFlash: visible.classList.contains('row-flash'),
             inViewport: rect.top >= 0 && rect.bottom <= window.innerHeight,
           };
         }, invoiceId),
       )
-      .toMatchObject({ tag: 'TR', rowFlash: true, inViewport: true });
+      .toMatchObject({ tag: 'TR', inViewport: true });
   });
 
   test('клик по уведомлению ведёт на день счёта (candidate dates) и подсвечивает счёт', async ({
@@ -98,6 +111,8 @@ test.describe('Уведомления', () => {
     await page.getByRole('button', { name: /Уведомления/ }).click();
     const drawer = page.getByRole('dialog').filter({ hasText: 'Уведомления' });
     await expect(drawer).toBeVisible();
+    // Запускаем наблюдение до клика: класс row-flash снимается через 2.6с.
+    const flashSeen = watchRowFlash(page, invoiceId);
     await drawer.getByText(`Создан счёт: ${marker}`).first().click();
     await expect(drawer).toBeHidden();
 
@@ -107,17 +122,7 @@ test.describe('Уведомления', () => {
       timeout: 20000,
     });
 
-    await expect
-      .poll(async () =>
-        page.evaluate((id) => {
-          const sel = `[data-highlight-id="${CSS.escape(id)}"]`;
-          const visible = [...document.querySelectorAll(sel)].find(
-            (el) => el.getClientRects().length > 0 && el.getBoundingClientRect().height > 0,
-          );
-          return visible ? visible.classList.contains('row-flash') : false;
-        }, invoiceId),
-      )
-      .toBe(true);
+    await flashSeen;
   });
 
   test('клик по уведомлению из другой организации переключает org и подсвечивает счёт', async ({
@@ -186,6 +191,8 @@ test.describe('Уведомления', () => {
     await page.getByRole('button', { name: /Уведомления/ }).click();
     const drawer = page.getByRole('dialog').filter({ hasText: 'Уведомления' });
     await expect(drawer).toBeVisible();
+    // Запускаем наблюдение до клика: класс row-flash снимается через 2.6с.
+    const flashSeen = watchRowFlash(page, invoiceId);
     await drawer.getByText(`Создан счёт: ${marker}`).first().click();
     await expect(drawer).toBeHidden();
 
@@ -194,17 +201,7 @@ test.describe('Уведомления', () => {
       timeout: 20000,
     });
 
-    await expect
-      .poll(async () =>
-        page.evaluate((id) => {
-          const sel = `[data-highlight-id="${CSS.escape(id)}"]`;
-          const visible = [...document.querySelectorAll(sel)].find(
-            (el) => el.getClientRects().length > 0 && el.getBoundingClientRect().height > 0,
-          );
-          return visible ? visible.classList.contains('row-flash') : false;
-        }, invoiceId),
-      )
-      .toBe(true);
+    await flashSeen;
   });
 
   test('автор не получает уведомление о созданном им счёте, другой участник получает', async ({
