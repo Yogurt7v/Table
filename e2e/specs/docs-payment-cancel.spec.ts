@@ -84,7 +84,7 @@ test.describe('Документы: отмена оплаты', () => {
     await expect(modal.getByText('Подтверждён', { exact: true }).first()).toBeVisible();
 
     await modal.getByRole('button', { name: 'Возобновить оплату' }).click();
-    await expect(page.getByText('Оплата возобновлена')).toBeVisible();
+    await expect(page.getByRole('alert').getByText('Оплата возобновлена')).toBeVisible();
     await expect(modal.getByRole('button', { name: 'Отменить оплату' })).toBeVisible();
     await expect(
       modal.locator('.mantine-Badge-root').filter({ hasText: /^Оплата отменена$/ }),

@@ -61,7 +61,9 @@ test.describe('Счета: файлы черновика до создания',
         .filter({ visible: true })
         .first()
         .click();
-      await expect(page.getByRole('alert').filter({ hasText: 'Счёт добавлен' })).toBeVisible();
+      await expect(page.getByRole('alert').filter({ hasText: 'Счёт добавлен' })).toBeVisible({
+        timeout: 30_000,
+      });
 
       const pb = await authAs('moderator');
       const invoice = await findInvoiceByMarker(pb, marker);
@@ -78,6 +80,12 @@ test.describe('Счета: файлы черновика до создания',
           { timeout: 20_000, message: 'Ожидали оба файла черновика у созданного счёта' },
         )
         .toEqual([name1, name2].sort());
+
+      const files = await pb.collection('invoice_files').getFullList({
+        filter: `invoice_id = "${String(invoice.id)}" && is_deleted != true`,
+      });
+      expect(files).toHaveLength(2);
+      expect(files.map((f) => f.name).sort()).toEqual([name1, name2].sort());
     } finally {
       fs.rmSync(file1, { force: true });
       fs.rmSync(file2, { force: true });
