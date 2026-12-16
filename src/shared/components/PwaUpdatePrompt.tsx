@@ -20,7 +20,14 @@ export function PwaUpdatePrompt() {
       title={isUpdate ? 'Доступна новая версия' : 'Готово к работе офлайн'}
       color="blue"
       radius="md"
-      style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 1000, maxWidth: 360 }}
+      style={{
+        position: 'fixed',
+        bottom: 16,
+        right: 16,
+        zIndex: 1000,
+        maxWidth: 360,
+        '--alert-bg': 'var(--mantine-color-blue-1)',
+      }}
     >
       <Stack gap="xs">
         <Text size="sm">
