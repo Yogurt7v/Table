@@ -113,4 +113,78 @@ describe('historyDetails', () => {
 
     expect(details).toBe('Ответственный: deleted-user');
   });
+
+  it.each([
+    {
+      name: 'причину',
+      meta: { reason: 'удаление счёта' },
+      type: undefined,
+      expected: 'Причина: удаление счёта',
+    },
+    {
+      name: 'известный триггер',
+      meta: { trigger: 'invoice_paid' },
+      type: undefined,
+      expected: 'Триггер: счёт оплачен',
+    },
+    {
+      name: 'неизвестный триггер как есть',
+      meta: { trigger: 'unknown_event' },
+      type: undefined,
+      expected: 'Триггер: unknown_event',
+    },
+    {
+      name: 'номер счёта-источника',
+      meta: { source_invoice_no: 'СЧ-42' },
+      type: undefined,
+      expected: 'Счёт-источник: СЧ-42',
+    },
+    {
+      name: 'отключение синхронизации только для синхронизации',
+      meta: { sync_locked_set: true },
+      type: 'document_synced',
+      expected: 'Синхронизация со счётом: отключена',
+    },
+    {
+      name: 'флаг синхронизации не показывается для других событий',
+      meta: { sync_locked_set: true },
+      type: 'document_updated',
+      expected: '',
+    },
+    {
+      name: 'автора и текст комментария',
+      meta: { comment: { author_name: 'Иван', text: 'Текст комментария' } },
+      type: undefined,
+      expected: 'Автор комментария: Иван\nКомментарий: «Текст комментария»',
+    },
+    {
+      name: 'имя добавленного файла',
+      meta: { file: { name: 'Договор.pdf' } },
+      type: undefined,
+      expected: 'Файл: «Договор.pdf»',
+    },
+    {
+      name: 'пустые значения meta не создают строк',
+      meta: { reason: '', trigger: '', source_invoice_no: '' },
+      type: undefined,
+      expected: '',
+    },
+  ])('форматирует $name из meta v2-записи', ({ meta, type, expected }) => {
+    const details = historyDetails({ v: 2, source: 'ui', changes: [], meta }, type, users, objects);
+
+    expect(details).toBe(expected);
+  });
+
+  it.each(['file_added', 'file_removed'] as const)(
+    'показывает только имя файла в legacy-записи %s',
+    (type) => {
+      expect(historyDetails({ name: 'Договор.pdf', amount: 1500 }, type)).toBe(
+        'Файл «Договор.pdf»',
+      );
+    },
+  );
+
+  it('возвращает пустую строку для пустых previous_data', () => {
+    expect(historyDetails({}, 'document_updated')).toBe('');
+  });
 });
