@@ -115,6 +115,7 @@ const api = vi.hoisted(() => ({
         mailType: MailType,
         organizationId: string,
         files: File[],
+        onProgress?: (progress: { percent: number; remainingSeconds?: number }) => void,
       ) => Promise<IMailFile[]>
     >(),
   deleteMailFile: vi.fn<(id: string) => Promise<boolean>>(),
@@ -1127,17 +1128,22 @@ describe('Мутации письма: аргументы уходят в API б
     expect(api.restoreDeletedOutgoingMail).toHaveBeenCalledWith('del02hxyz');
   });
 
-  it('useUploadMailFiles ставит организацию третьим аргументом, а файлы четвёртым', async () => {
+  it('useUploadMailFiles ставит организацию третьим, файлы четвёртым, а onProgress пятым', async () => {
     const client = createClient();
     const { result } = renderHook(() => useUploadMailFiles(ORG), { wrapper: wrapperFor(client) });
+    const onProgress = vi.fn();
 
     await act(async () => {
-      await result.current.mutateAsync({ mailId: MAIL_ID, mailType: 'incoming', files: [FILE] });
+      await result.current.mutateAsync({
+        mailId: MAIL_ID,
+        mailType: 'incoming',
+        files: [FILE],
+        onProgress,
+      });
     });
 
-    // Порядок аргументов у `uploadMailFiles(mailId, mailType, organizationId, files)`
-    // неочевиден: организация идёт третьей, а файлы — четвёртыми.
-    expect(api.uploadMailFiles).toHaveBeenCalledWith(MAIL_ID, 'incoming', ORG, [FILE]);
+    // Порядок аргументов у `uploadMailFiles` неочевиден: организация третья, файлы четвёртые, колбэк прогресса пятый.
+    expect(api.uploadMailFiles).toHaveBeenCalledWith(MAIL_ID, 'incoming', ORG, [FILE], onProgress);
   });
 
   it('useDeleteMailFile отдаёт id самой записи файла', async () => {
