@@ -59,7 +59,14 @@ export function DocumentsTableGroup({
   );
 
   return (
-    <Paper withBorder p="sm" style={{ borderLeft: '3px solid var(--org-color, #228be6)' }}>
+    <Paper
+      withBorder
+      p="sm"
+      style={{
+        boxShadow: 'var(--mantine-shadow-sm)',
+        borderLeft: '3px solid var(--org-color, #228be6)',
+      }}
+    >
       {/* Заголовок группы: имя объекта, действия и число неподтверждённых документов */}
       <Group justify="space-between" mb="xs" wrap="nowrap">
         <Group
