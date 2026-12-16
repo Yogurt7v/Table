@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import type { IDocument, IUser } from '@/shared/types';
+import type { IAccountingObject, IDocument, IUser } from '@/shared/types';
 import {
   DOCUMENT_FIELD_LABELS,
   HIDDEN_FIELDS,
@@ -45,6 +45,7 @@ function formatDocumentHistoryValue(
   value: unknown,
   label?: string,
   users?: IUser[],
+  objects?: IAccountingObject[],
 ): string {
   if (label) return label;
   if (value == null || value === '') return '—';
@@ -59,13 +60,22 @@ function formatDocumentHistoryValue(
     const user = users.find((candidate) => candidate.id === value);
     return user ? user.name || user.login || user.email : String(value);
   }
+  // В старых записях хранится сырой id объекта — подставляем название из справочника
+  if (key === 'accounting_object_id' && objects && typeof value === 'string') {
+    const object = objects.find((candidate) => candidate.id === value);
+    return object ? object.name || String(value) : String(value);
+  }
   return String(value);
 }
 
-function formatChange(change: DocumentHistoryChange, users?: IUser[]): string {
+function formatChange(
+  change: DocumentHistoryChange,
+  users?: IUser[],
+  objects?: IAccountingObject[],
+): string {
   const label = DOCUMENT_FIELD_LABELS[change.field] ?? change.field;
-  const from = formatDocumentHistoryValue(change.field, change.from, change.from_label, users);
-  const to = formatDocumentHistoryValue(change.field, change.to, change.to_label, users);
+  const from = formatDocumentHistoryValue(change.field, change.from, change.from_label, users, objects);
+  const to = formatDocumentHistoryValue(change.field, change.to, change.to_label, users, objects);
   if (change.from === undefined) return `${label}: ${to}`;
   if (change.to === undefined) return `${label}: ${from}`;
   return `${label}: ${from} → ${to}`;
@@ -113,6 +123,7 @@ function formatLegacyDetails(
   data: Record<string, unknown>,
   type?: string,
   users?: IUser[],
+  objects?: IAccountingObject[],
 ): string {
   const lines: string[] = [];
   if ((type === 'file_added' || type === 'file_removed') && data['name']) {
@@ -122,16 +133,17 @@ function formatLegacyDetails(
   for (const [key, value] of Object.entries(data)) {
     if (HIDDEN_FIELDS.has(key) || key === 'automatic') continue;
     const label = DOCUMENT_FIELD_LABELS[key] ?? key;
-    lines.push(`${label}: ${formatDocumentHistoryValue(key, value, undefined, users)}`);
+    lines.push(`${label}: ${formatDocumentHistoryValue(key, value, undefined, users, objects)}`);
   }
   return lines.join('\n');
 }
 
-/** Текст деталей события истории: v2 changes/meta с fallback для старых записей. */
+/** Текст деталей события истории: v2 changes/meta с fallback для старых записей; id пользователей и объектов заменяются именами. */
 export function historyDetails(
   data: Record<string, unknown>,
   type?: string,
   users?: IUser[],
+  objects?: IAccountingObject[],
 ): string {
   if (!data || Object.keys(data).length === 0) return '';
 
@@ -139,10 +151,10 @@ export function historyDetails(
     const lines: string[] = [];
     lines.push(...formatMeta(data.meta, type));
     for (const change of data.changes) {
-      lines.push(formatChange(change, users));
+      lines.push(formatChange(change, users, objects));
     }
     return lines.join('\n');
   }
 
-  return formatLegacyDetails(data, type, users);
+  return formatLegacyDetails(data, type, users, objects);
 }

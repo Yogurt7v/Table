@@ -186,6 +186,7 @@ export function DocumentCardModal({
               history={ctx.history}
               loading={ctx.historyQuery.isLoading}
               users={users}
+              objects={objects}
             />
           </Tabs.Panel>
         </Tabs>

@@ -46,6 +46,7 @@ export const DOCUMENT_FIELD_LABELS: Record<string, string> = {
 export const HIDDEN_FIELDS = new Set([
   'source_invoice_id',
   'automatic',
+  'creation_mode',
   'is_deleted',
   'file_id',
   'v',

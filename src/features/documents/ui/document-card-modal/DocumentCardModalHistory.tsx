@@ -2,7 +2,7 @@ import { Center, Group, Paper, ScrollArea, Stack, Text, ThemeIcon } from '@manti
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { IconHistory } from '@tabler/icons-react';
 import dayjs from 'dayjs';
-import type { IDocumentHistory, IUser } from '@/shared/types';
+import type { IAccountingObject, IDocumentHistory, IUser } from '@/shared/types';
 import { HISTORY_LABELS } from './document-card-modal-constants';
 import { historyDetails } from './document-card-modal-utils';
 
@@ -11,6 +11,7 @@ export interface DocumentCardModalHistoryProps {
   history: IDocumentHistory[];
   loading: boolean;
   users: IUser[];
+  objects: IAccountingObject[];
 }
 
 /**
@@ -21,6 +22,7 @@ export function DocumentCardModalHistory({
   history,
   loading,
   users,
+  objects,
 }: DocumentCardModalHistoryProps) {
   if (loading) {
     return <LoadingSkeleton size="sm" />;
@@ -46,7 +48,7 @@ export function DocumentCardModalHistory({
     <ScrollArea.Autosize mah={520}>
       <Stack gap="xs">
         {history.map((record) => {
-          const details = historyDetails(record.previous_data, record.type, users);
+          const details = historyDetails(record.previous_data, record.type, users, objects);
           return (
             <Paper key={record.id} withBorder p="sm" radius="md">
               <Group justify="space-between" mb={4} align="flex-start" wrap="nowrap">

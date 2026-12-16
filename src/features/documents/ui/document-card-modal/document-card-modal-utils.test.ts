@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { IUser } from '@/shared/types';
+import type { IAccountingObject, IUser } from '@/shared/types';
 import { historyDetails } from './document-card-modal-utils';
 
 function makeUser(overrides: Partial<IUser> = {}): IUser {
@@ -21,6 +21,14 @@ const users: IUser[] = [
   makeUser({ id: 'u2', login: 'u2', name: 'Старый ответственный', email: 'u2@test.com' }),
 ];
 
+const objects: IAccountingObject[] = [
+  {
+    id: 'vu0uwndq2p847s0',
+    organization_id: 'org1',
+    name: 'Усово',
+  },
+];
+
 describe('historyDetails', () => {
   it('shows user name instead of responsible_id in legacy records', () => {
     const details = historyDetails(
@@ -30,17 +38,44 @@ describe('historyDetails', () => {
         creation_mode: 'manual',
         payment_date: '2026-11-25',
         responsible_id: 'u1',
+        accounting_object_id: 'vu0uwndq2p847s0',
         seq: 15,
       },
       'document_created',
       users,
+      objects,
     );
 
     expect(details).toMatch(/Сумма: 1\s500 ₽/);
     expect(details).toContain('Ответственный: Администратор');
     expect(details).toContain('Дата оплаты: 25.11.2026');
+    expect(details).toContain('Объект учёта: Усово');
+    expect(details).not.toContain('vu0uwndq2p847s0');
+    expect(details).not.toContain('Режим создания');
     expect(details).not.toContain('Ответственный: u1');
     expect(details).not.toContain('Сумма: Сумма');
+  });
+
+  it('resolves object name in v2 changes when no label snapshot is stored', () => {
+    const details = historyDetails(
+      {
+        v: 2,
+        source: 'system',
+        changes: [{ field: 'accounting_object_id', to: 'vu0uwndq2p847s0', to_label: '' }],
+        meta: {},
+      },
+      'document_auto_created',
+      users,
+      objects,
+    );
+
+    expect(details).toBe('Объект учёта: Усово');
+  });
+
+  it('keeps raw object id when the object is not in the list', () => {
+    expect(
+      historyDetails({ accounting_object_id: 'deleted-object' }, undefined, users, objects),
+    ).toBe('Объект учёта: deleted-object');
   });
 
   it('resolves responsible_id in v2 changes when no label snapshot is stored', () => {
