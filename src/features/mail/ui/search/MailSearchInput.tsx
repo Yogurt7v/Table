@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActionIcon, Group, Text, TextInput } from '@mantine/core';
 import { IconSearch, IconX } from '@tabler/icons-react';
+import { clearOnEscape } from '@/shared/utils/clear-on-escape';
 
 /** Задержка перед отправкой запроса — как у реестра счетов, симметрично набору. */
 const SEARCH_DEBOUNCE_MS = 280;
@@ -91,6 +92,7 @@ export function MailSearchInput({
         placeholder={`Поиск по ${scopeLabel}...`}
         value={text}
         onChange={(e) => setText(e.currentTarget.value)}
+        onKeyDown={(event) => clearOnEscape(event, clear)}
         size="sm"
         // style={{ flex: 1, minWidth: 0 }}
         w="30%"

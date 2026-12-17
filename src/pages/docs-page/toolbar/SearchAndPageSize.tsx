@@ -1,6 +1,7 @@
 import { Group, Select, Text, TextInput, ActionIcon } from '@mantine/core';
 import { IconSearch, IconX } from '@tabler/icons-react';
 import { PAGE_SIZE_OPTIONS } from '@/features/documents/hooks/use-docs-page/docs-page-types';
+import { clearOnEscape } from '@/shared/utils/clear-on-escape';
 
 interface SearchAndPageSizeProps {
   search: string;
@@ -37,6 +38,7 @@ export function SearchAndPageSize({
         onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
           onSearchChange(event.currentTarget.value)
         }
+        onKeyDown={(event) => clearOnEscape(event, onClearSearch)}
         aria-label="Поиск документов"
       />
       <Group gap="xs">

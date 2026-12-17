@@ -68,6 +68,18 @@ describe('MailSearchInput', () => {
     expect(screen.getByRole('textbox')).toHaveValue('');
   });
 
+  it('Escape очищает поле и вызывает onChange', () => {
+    const onChange = vi.fn();
+    renderWithProviders(<MailSearchInput value="" onChange={onChange} scopeLabel="письмам" />);
+
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'тест' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+
+    expect(onChange).toHaveBeenCalledWith('');
+    expect(input).toHaveValue('');
+  });
+
   it('показывает счётчик результатов', () => {
     renderWithProviders(
       <MailSearchInput

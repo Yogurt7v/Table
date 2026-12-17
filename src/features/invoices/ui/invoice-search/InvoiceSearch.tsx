@@ -1,6 +1,7 @@
 import { ActionIcon, Button, Group, TextInput } from '@mantine/core';
 import { IconArrowsHorizontal, IconSearch, IconX } from '@tabler/icons-react';
 import { useSearch } from '@/shared/context/SearchContext';
+import { clearOnEscape } from '@/shared/utils/clear-on-escape';
 
 interface InvoiceSearchProps {
   stretch?: boolean;
@@ -8,6 +9,7 @@ interface InvoiceSearchProps {
 
 export function InvoiceSearch({ stretch = false }: InvoiceSearchProps) {
   const { searchText, setSearchText, searchAll, setSearchAll } = useSearch();
+  const clear = () => setSearchText('');
 
   return (
     <Group gap="xs" wrap="nowrap" w={stretch ? '100%' : undefined}>
@@ -15,11 +17,12 @@ export function InvoiceSearch({ stretch = false }: InvoiceSearchProps) {
         leftSection={<IconSearch size={16} />}
         rightSection={
           searchText ? (
-            <ActionIcon variant="subtle" size="sm" onClick={() => setSearchText('')}>
+            <ActionIcon variant="subtle" size="sm" onClick={clear}>
               <IconX size={14} />
             </ActionIcon>
           ) : null
         }
+        onKeyDown={(event) => clearOnEscape(event, clear)}
         placeholder="Поиск по счетам..."
         value={searchText}
         onChange={(e) => {

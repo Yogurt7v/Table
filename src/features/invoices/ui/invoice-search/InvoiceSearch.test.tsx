@@ -71,4 +71,15 @@ describe('InvoiceSearch', () => {
     expect(input).toHaveValue('');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+
+  it('Escape очищает только поле в фокусе', () => {
+    renderSearch();
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'тест' } });
+
+    fireEvent.keyDown(input, { key: 'Escape' });
+
+    expect(input).toHaveValue('');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 });
