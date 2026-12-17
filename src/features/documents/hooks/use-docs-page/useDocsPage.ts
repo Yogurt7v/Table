@@ -37,6 +37,7 @@ import {
   type DocumentStatusFilter,
   type StoredDocumentFilters,
 } from './docs-page-types';
+import { useCollapsedDocumentObjects } from './useCollapsedDocumentObjects';
 import { useDocsPageDerived } from './useDocsPageDerived';
 import { useDocsPageHighlight } from './useDocsPageHighlight';
 import { useDocsPageLocationFocus } from './useDocsPageLocationFocus';
@@ -137,7 +138,7 @@ export function useDocsPage() {
   const [manualOpened, setManualOpened] = useState(false);
   const [filterOpened, setFilterOpened] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
-  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
+  const [collapsedIds, setCollapsedIds] = useCollapsedDocumentObjects(currentOrgId);
   const [printingTarget, setPrintingTarget] = useState<null | 'all' | string>(null);
   const [printDate, setPrintDate] = useState(() => dayjs().format('YYYY-MM-DD'));
 
