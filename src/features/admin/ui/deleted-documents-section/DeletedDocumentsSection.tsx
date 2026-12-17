@@ -143,52 +143,54 @@ export function DeletedDocumentsSection({
         <Group gap="xs">
           <Title order={4}>Архив документов</Title>
         </Group>
-        <TextInput
-          w={480}
-          size="sm"
-          leftSection={<IconSearch size={14} />}
-          placeholder="Поиск по контрагенту, назначению, договору, причине"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.currentTarget.value);
-            if (e.currentTarget.value !== activatedQuery) {
-              setActivatedQuery('');
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              setActivatedQuery(search);
-            }
-          }}
-          aria-label="Поиск в архиве документов"
-          rightSection={
-            search ? (
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="sm"
-                aria-label="Очистить поиск"
-                onClick={() => {
-                  setSearch('');
-                  setActivatedQuery('');
-                }}
-              >
-                <IconX size={14} />
-              </ActionIcon>
-            ) : null
-          }
-          rightSectionPointerEvents="all"
-        />
-        {search.trim() !== '' && (
-          <Button
-            variant="light"
-            size="compact-sm"
+        <Group>
+          {search.trim() !== '' && (
+            <Button
+              variant="light"
+              size="compact-sm"
+              leftSection={<IconSearch size={14} />}
+              onClick={() => setActivatedQuery(search)}
+            >
+              Найти
+            </Button>
+          )}
+          <TextInput
+            w={480}
+            size="sm"
             leftSection={<IconSearch size={14} />}
-            onClick={() => setActivatedQuery(search)}
-          >
-            Найти
-          </Button>
-        )}
+            placeholder="Поиск по контрагенту, назначению, договору, причине"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.currentTarget.value);
+              if (e.currentTarget.value !== activatedQuery) {
+                setActivatedQuery('');
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                setActivatedQuery(search);
+              }
+            }}
+            aria-label="Поиск в архиве документов"
+            rightSection={
+              search ? (
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  aria-label="Очистить поиск"
+                  onClick={() => {
+                    setSearch('');
+                    setActivatedQuery('');
+                  }}
+                >
+                  <IconX size={14} />
+                </ActionIcon>
+              ) : null
+            }
+            rightSectionPointerEvents="all"
+          />
+        </Group>
       </Group>
 
       {archivedQuery.isLoading && (
